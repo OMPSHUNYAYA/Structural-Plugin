@@ -15,6 +15,8 @@
 
 ![Structural Plugin Verification](https://github.com/OMPSHUNYAYA/Structural-Plugin/actions/workflows/structural-plugin-verify.yml/badge.svg)
 
+🌐 [Launch Structural Plugin Interactive Demo](https://ompshunyaya.github.io/Structural-Plugin/demo/Structural_Plugin_Reference_Demo_v0_3_0.html)
+
 ---
 
 # **Capability may exist. Visibility is bounded. Action requires authority. Evidence remains verifiable.**
