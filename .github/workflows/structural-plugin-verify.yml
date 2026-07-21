@@ -1,0 +1,625 @@
+name: Structural Plugin Deterministic Verification
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify Structural Plugin v0.3.0
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Verify frozen executable checkpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python <<'PY'
+          from pathlib import Path
+          import hashlib
+          import re
+          import sys
+
+          pins = {
+              "demo/Structural_Plugin_Reference_Demo_v0_3_0.html":
+                  "563afe6b4b534603d00822ad6b5dce2efcec77c4687ef26e1294a9dd1431fcbb",
+              "verifier/Structural_Plugin_Independent_Verifier_v0_3_0.py":
+                  "29231cf42f5fffc1f786bb6e1f29100cbf7738739eb89b87957c7b8ffd65bf12",
+              "vectors/Structural_Plugin_Frozen_Test_Vectors_v0_3_0.json":
+                  "811131024b99a5f243f290f0d7b92dd940226653d45175e156ad37cfef47d34d",
+          }
+
+          manifest_path = Path("hashes/SHA256SUMS.txt")
+
+          if not manifest_path.is_file():
+              print("FAIL: hashes/SHA256SUMS.txt is missing.")
+              sys.exit(1)
+
+          manifest = {}
+
+          for raw_line in manifest_path.read_text(
+              encoding="utf-8-sig"
+          ).splitlines():
+              line = raw_line.strip()
+
+              if not line:
+                  continue
+
+              parts = line.split(maxsplit=1)
+
+              if len(parts) != 2:
+                  print(
+                      f"FAIL: Invalid SHA256SUMS.txt line: "
+                      f"{raw_line!r}"
+                  )
+                  sys.exit(1)
+
+              digest, relative_path = parts
+              digest = digest.lower()
+              relative_path = relative_path.strip()
+
+              if not re.fullmatch(r"[0-9a-f]{64}", digest):
+                  print(
+                      f"FAIL: Invalid SHA-256 digest for "
+                      f"{relative_path}."
+                  )
+                  sys.exit(1)
+
+              if relative_path in manifest:
+                  print(
+                      f"FAIL: Duplicate checksum entry: "
+                      f"{relative_path}"
+                  )
+                  sys.exit(1)
+
+              manifest[relative_path] = digest
+
+          if manifest != pins:
+              print(
+                  "FAIL: SHA256SUMS.txt does not match "
+                  "the frozen Structural Plugin v0.3.0 checkpoint."
+              )
+
+              print("")
+              print("Expected:")
+
+              for path, digest in pins.items():
+                  print(f"{digest}  {path}")
+
+              print("")
+              print("Found:")
+
+              for path, digest in manifest.items():
+                  print(f"{digest}  {path}")
+
+              sys.exit(1)
+
+          for relative_path, expected in pins.items():
+              path = Path(relative_path)
+
+              if not path.is_file():
+                  print(
+                      f"FAIL: Missing frozen artifact: "
+                      f"{relative_path}"
+                  )
+                  sys.exit(1)
+
+              actual = hashlib.sha256(
+                  path.read_bytes()
+              ).hexdigest()
+
+              print(f"FILE:     {relative_path}")
+              print(f"EXPECTED: {expected}")
+              print(f"ACTUAL:   {actual}")
+
+              if actual != expected:
+                  print(
+                      f"FAIL: Frozen SHA-256 mismatch: "
+                      f"{relative_path}"
+                  )
+                  sys.exit(1)
+
+              print("PASS")
+              print("")
+
+          print(
+              "Structural Plugin v0.3.0 frozen executable "
+              "checkpoint verified."
+          )
+          PY
+
+      - name: Validate published JSON artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python <<'PY'
+          from pathlib import Path
+          import json
+          import sys
+
+          roots = [
+              Path("schema"),
+              Path("vectors"),
+          ]
+
+          files = []
+
+          for root in roots:
+              if root.exists():
+                  files.extend(root.rglob("*.json"))
+
+          files = sorted(set(files))
+
+          if not files:
+              print(
+                  "FAIL: No published JSON artifacts "
+                  "were found."
+              )
+              sys.exit(1)
+
+          def reject_duplicate_keys(pairs):
+              obj = {}
+
+              for key, value in pairs:
+                  if key in obj:
+                      raise ValueError(
+                          f"Duplicate decoded object key: "
+                          f"{key!r}"
+                      )
+
+                  obj[key] = value
+
+              return obj
+
+          failed = False
+
+          for path in files:
+              try:
+                  json.loads(
+                      path.read_text(
+                          encoding="utf-8-sig"
+                      ),
+                      object_pairs_hook=reject_duplicate_keys,
+                  )
+
+                  print(
+                      f"PASS: {path.as_posix()}"
+                  )
+
+              except Exception as error:
+                  print(
+                      f"FAIL: {path.as_posix()}"
+                  )
+                  print(error)
+                  failed = True
+
+          if failed:
+              sys.exit(1)
+
+          print("")
+          print(
+              f"Published JSON artifacts verified: "
+              f"{len(files)} file(s)."
+          )
+          PY
+
+      - name: Verify Python syntax
+        run: |
+          python -m py_compile \
+            verifier/Structural_Plugin_Independent_Verifier_v0_3_0.py
+
+          echo "Python syntax verification passed."
+
+      - name: Run separate Python frozen-vector verification
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          RESULT="$RUNNER_TEMP/structural-plugin-vectors.json"
+
+          python \
+            verifier/Structural_Plugin_Independent_Verifier_v0_3_0.py \
+            --vectors \
+            vectors/Structural_Plugin_Frozen_Test_Vectors_v0_3_0.json \
+            --json \
+            > "$RESULT"
+
+          cat "$RESULT"
+
+          python - "$RESULT" <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+
+          expected_identity = (
+              "vector_set_db8f530b88e4d68c97f8056c"
+          )
+
+          path = Path(sys.argv[1])
+
+          result = json.loads(
+              path.read_text(
+                  encoding="utf-8"
+              )
+          )
+
+          passed = (
+              result.get("result_profile") ==
+                  "SP-VERIFICATION-RESULT-1-D01"
+              and result.get("verification_type") ==
+                  "FROZEN_VECTORS"
+              and result.get("status") == "PASS"
+              and result.get("passed") == 14
+              and result.get("failed") == 0
+              and result.get("total") == 14
+              and result.get(
+                  "claimed_vector_set_identity"
+              ) == expected_identity
+              and result.get(
+                  "reconstructed_vector_set_identity"
+              ) == expected_identity
+              and result.get("failures") == []
+          )
+
+          print("")
+          print(
+              "PASS: Separate Python frozen-vector verification"
+              if passed
+              else "FAIL: Separate Python frozen-vector verification"
+          )
+
+          if not passed:
+              sys.exit(1)
+
+          print(
+              "PYTHON FROZEN VECTORS: 14/14 PASS"
+          )
+          print(
+              f"VECTOR SET IDENTITY: {expected_identity}"
+          )
+          PY
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Install Playwright Chromium
+        run: |
+          npm install \
+            --no-save \
+            --package-lock=false \
+            playwright@1.61.1
+
+          npx playwright install --with-deps chromium
+
+      - name: Run Structural Plugin browser release verification
+        run: |
+          node <<'NODE'
+          const path = require("path");
+          const { pathToFileURL } = require("url");
+          const { chromium } = require("playwright");
+
+          const EXPECTED_AUDIT_IDENTITY =
+            "audit_d0a742e78f17101746a1a3b6";
+
+          const EXPECTED_VECTOR_SET_IDENTITY =
+            "vector_set_db8f530b88e4d68c97f8056c";
+
+          const expectedGroups = new Map([
+            ["CORE", 10],
+            ["CAPABILITY SURFACE", 9],
+            ["ACTION AUTHORITY", 19],
+            ["REVALIDATION", 8],
+            ["RECEIPTS", 7],
+            ["FROZEN VECTORS", 14],
+            ["VERIFICATION", 8],
+            ["REGRESSIONS", 12],
+          ]);
+
+          function check(name, pass) {
+            console.log(
+              `${pass ? "PASS" : "FAIL"}: ${name}`
+            );
+
+            return Boolean(pass);
+          }
+
+          (async () => {
+            const browser = await chromium.launch({
+              headless: true,
+            });
+
+            let failed = false;
+
+            try {
+              const pageErrors = [];
+
+              const page = await browser.newPage({
+                viewport: {
+                  width: 1600,
+                  height: 1200,
+                },
+              });
+
+              page.on(
+                "console",
+                (message) => {
+                  console.log(
+                    `[browser] ${message.text()}`
+                  );
+                }
+              );
+
+              page.on(
+                "pageerror",
+                (error) => {
+                  pageErrors.push(
+                    error.message
+                  );
+
+                  console.error(
+                    "PAGE ERROR:",
+                    error.message
+                  );
+                }
+              );
+
+              const htmlPath = path.resolve(
+                "demo/Structural_Plugin_Reference_Demo_v0_3_0.html"
+              );
+
+              await page.goto(
+                pathToFileURL(htmlPath).href,
+                {
+                  waitUntil: "load",
+                }
+              );
+
+              await page.waitForFunction(
+                () =>
+                  typeof globalThis.SP === "object" &&
+                  typeof globalThis.SP.verifyVectors === "function" &&
+                  typeof globalThis.SP_AUDIT === "object" &&
+                  typeof globalThis.SP_AUDIT.runAll === "function" &&
+                  typeof globalThis.SP_AUDIT.inspect === "function",
+                null,
+                {
+                  timeout: 30000,
+                }
+              );
+
+              const report = await page.evaluate(
+                async () => {
+                  const full =
+                    await globalThis.SP_AUDIT.runAll();
+
+                  const vectors =
+                    globalThis.SP.verifyVectors();
+
+                  const inspect =
+                    globalThis.SP_AUDIT.inspect();
+
+                  return {
+                    full,
+                    vectors,
+                    inspect,
+                  };
+                }
+              );
+
+              const full = report.full;
+              const vectors = report.vectors;
+              const inspect = report.inspect;
+
+              if (
+                !check(
+                  "Release version",
+                  inspect.version === "0.3.0"
+                )
+              ) {
+                failed = true;
+              }
+
+              if (
+                !check(
+                  "Architecture profile",
+                  inspect.rules_profile ===
+                    "SP-ARCH-1-D02"
+                )
+              ) {
+                failed = true;
+              }
+
+              if (
+                !check(
+                  "Browser full audit",
+                  full.status === "PASS" &&
+                  full.passed === 87 &&
+                  full.failed === 0 &&
+                  full.total === 87
+                )
+              ) {
+                failed = true;
+              }
+
+              if (
+                !check(
+                  "Browser audit identity",
+                  full.report_identity ===
+                    EXPECTED_AUDIT_IDENTITY
+                )
+              ) {
+                failed = true;
+              }
+
+              if (
+                !check(
+                  "Browser audit test count",
+                  inspect.audit_test_count === 87
+                )
+              ) {
+                failed = true;
+              }
+
+              if (
+                !check(
+                  "Capability count",
+                  inspect.capability_count === 10
+                )
+              ) {
+                failed = true;
+              }
+
+              if (
+                !check(
+                  "Frozen vector count",
+                  inspect.vector_count === 14
+                )
+              ) {
+                failed = true;
+              }
+
+              if (
+                !check(
+                  "Browser frozen vectors",
+                  vectors.status === "PASS" &&
+                  vectors.passed === 14 &&
+                  vectors.total === 14 &&
+                  vectors.identity_status === "PASS"
+                )
+              ) {
+                failed = true;
+              }
+
+              if (
+                !check(
+                  "Browser vector-set identity",
+                  vectors.vector_set_identity ===
+                    EXPECTED_VECTOR_SET_IDENTITY &&
+                  vectors.reconstructed_vector_set_identity ===
+                    EXPECTED_VECTOR_SET_IDENTITY &&
+                  inspect.vector_set_identity ===
+                    EXPECTED_VECTOR_SET_IDENTITY
+                )
+              ) {
+                failed = true;
+              }
+
+              if (
+                !check(
+                  "Audit group count",
+                  Array.isArray(full.groups) &&
+                  full.groups.length ===
+                    expectedGroups.size
+                )
+              ) {
+                failed = true;
+              }
+
+              if (Array.isArray(full.groups)) {
+                for (const group of full.groups) {
+                  const expected =
+                    expectedGroups.get(group.name);
+
+                  if (
+                    !check(
+                      `${group.name} audit group`,
+                      expected !== undefined &&
+                      group.passed === expected &&
+                      group.failed === 0 &&
+                      group.total === expected
+                    )
+                  ) {
+                    failed = true;
+                  }
+                }
+              }
+
+              if (
+                !check(
+                  "No browser page errors",
+                  pageErrors.length === 0
+                )
+              ) {
+                failed = true;
+              }
+
+              console.log("");
+              console.log(
+                `FULL BROWSER AUDIT: ` +
+                `${full.passed}/${full.total} ` +
+                `${full.status}`
+              );
+
+              console.log(
+                `BROWSER FROZEN VECTORS: ` +
+                `${vectors.passed}/${vectors.total} ` +
+                `${vectors.status}`
+              );
+
+              console.log(
+                `AUDIT IDENTITY: ` +
+                `${full.report_identity}`
+              );
+
+              console.log(
+                `VECTOR SET IDENTITY: ` +
+                `${vectors.vector_set_identity}`
+              );
+
+              await page.close();
+
+              if (failed) {
+                console.error("");
+                console.error(
+                  "Structural Plugin browser verification failed."
+                );
+
+                process.exitCode = 1;
+              } else {
+                console.log("");
+                console.log(
+                  "Structural Plugin browser verification passed."
+                );
+              }
+            } finally {
+              await browser.close();
+            }
+          })().catch(
+            (error) => {
+              console.error(error);
+              process.exit(1);
+            }
+          );
+          NODE
+
+      - name: Verification summary
+        run: |
+          echo "STRUCTURAL PLUGIN v0.3.0 VERIFICATION PASS"
+          echo "Frozen executable checkpoint: PASS"
+          echo "Published JSON artifacts: PASS"
+          echo "Python syntax: PASS"
+          echo "Python frozen vectors: 14/14 PASS"
+          echo "Browser full audit: 87/87 PASS"
+          echo "Browser frozen vectors: 14/14 PASS"
+          echo "Audit identity: audit_d0a742e78f17101746a1a3b6"
+          echo "Vector set identity: vector_set_db8f530b88e4d68c97f8056c"
