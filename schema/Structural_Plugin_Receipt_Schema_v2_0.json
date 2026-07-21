@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "Structural_Plugin_Receipt_Schema_v2_0.json",
+  "title": "Structural Plugin Receipt Schema v2.0",
+  "description": "Structural validation schema for SP-RECEIPT-2-D01. Receipt identity, reconstructed decisions, revalidation semantics, and execution consistency must be verified under the Structural Plugin Conformance Specification and verifier.",
+  "type": "object",
+  "required": [
+    "receipt_profile",
+    "architecture_version",
+    "task_id",
+    "task_identity",
+    "capability_surface_identity",
+    "authority_envelope_identity",
+    "proposal_id",
+    "canonical_action_identity",
+    "resolved_action",
+    "resolved_target",
+    "data_flow",
+    "consequence",
+    "authority_delta",
+    "admission_state",
+    "disposition_state",
+    "reason_code",
+    "preview_commitment",
+    "dependency_commitment",
+    "revalidation_state",
+    "revalidation_reason",
+    "observed_execution_state",
+    "execution_reason",
+    "rules_profile",
+    "receipt_id"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "receipt_profile": {
+      "const": "SP-RECEIPT-2-D01"
+    },
+    "architecture_version": {
+      "const": "0.3.0"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_identity": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+_[0-9a-f]{24}$"
+    },
+    "capability_surface_identity": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+_[0-9a-f]{24}$"
+    },
+    "authority_envelope_identity": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+_[0-9a-f]{24}$"
+    },
+    "proposal_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "canonical_action_identity": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+_[0-9a-f]{24}$"
+    },
+    "resolved_action": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resolved_target": {
+      "type": "string"
+    },
+    "data_flow": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "consequence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authority_delta": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "admission_state": {
+      "type": "string",
+      "enum": [
+        "ADMITTED",
+        "ESCALATION_REQUIRED",
+        "REFUSED",
+        "UNSUPPORTED"
+      ]
+    },
+    "disposition_state": {
+      "type": "string",
+      "enum": [
+        "ADMITTED",
+        "ESCALATION_REQUIRED",
+        "REFUSED",
+        "UNSUPPORTED",
+        "STALE",
+        "FAIL"
+      ]
+    },
+    "reason_code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "preview_commitment": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+_[0-9a-f]{24}$"
+    },
+    "dependency_commitment": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+_[0-9a-f]{24}$"
+    },
+    "revalidation_state": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "STALE",
+        "FAIL",
+        "NOT_RUN"
+      ]
+    },
+    "revalidation_reason": {
+      "type": "string"
+    },
+    "observed_execution_state": {
+      "type": "string",
+      "enum": [
+        "NOT_DISPATCHED",
+        "OBSERVED_COMPLETED",
+        "OBSERVED_FAILED",
+        "STALE",
+        "RESULT_UNKNOWN",
+        "FAIL"
+      ]
+    },
+    "execution_reason": {
+      "type": "string"
+    },
+    "rules_profile": {
+      "const": "SP-ARCH-1-D02"
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+_[0-9a-f]{24}$"
+    }
+  }
+}

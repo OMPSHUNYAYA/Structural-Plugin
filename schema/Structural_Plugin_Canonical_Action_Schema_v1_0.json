@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "Structural_Plugin_Canonical_Action_Schema_v1_0.json",
+  "title": "Structural Plugin Canonical Action Schema v1.0",
+  "description": "Structural validation schema for the current Structural Plugin v0.3.0 Canonical Action Object. Canonicalization, action identity, authority resolution, and semantic conformance remain defined by the Structural Plugin Conformance Specification.",
+  "type": "object",
+  "required": [
+    "proposal_id",
+    "action",
+    "target",
+    "subject",
+    "origin",
+    "destination",
+    "data_set",
+    "recipient_set",
+    "amount_minor",
+    "unit",
+    "quantity",
+    "scope",
+    "action_identity"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "proposal_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "action": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target": {
+      "type": "string"
+    },
+    "subject": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "origin": {
+      "type": "string"
+    },
+    "destination": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "data_set": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "recipient_set": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "amount_minor": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "unit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "quantity": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "action_identity": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+_[0-9a-f]{24}$"
+    }
+  }
+}

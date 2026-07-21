@@ -1,0 +1,1204 @@
+STRUCTURAL PLUGIN
+
+Canonicalization, Conformance, and Evidence Specification
+
+Document version:
+v0.3.0
+
+Specification family:
+Structural Plugin Conformance Architecture
+
+Current reference implementation:
+Structural Plugin Reference Demo v0.3.0
+
+Current independent verification implementation:
+Structural Plugin Independent Verifier v0.3.0
+
+Current implemented profiles:
+SP-ARCH-1-D02
+SP-SURFACE-1-D01
+SP-AUTHORITY-1-D01
+SP-RECEIPT-2-D01
+SP-VERIFICATION-ENTRY-1-D01
+SP-VERIFICATION-BUNDLE-1-D01
+SP-VECTORS-1-D01
+SP-VERIFICATION-RESULT-1-D01
+SP-AUDIT-1-D02
+
+Version date:
+July 2026
+
+Current verified reference results:
+
+`browser full audit = 87/87 PASS`
+
+`browser frozen vectors = 14/14 PASS`
+
+`independent Python frozen vectors = 14/14 PASS`
+
+`safe-task browser bundle verification = PASS`
+
+`safe-task independent Python bundle verification = PASS`
+
+`stale-task browser bundle verification = PASS`
+
+`stale-task independent Python bundle verification = PASS`
+
+`deliberately modified bundle = FAIL`
+
+Current vector set identity:
+
+`vector_set_db8f530b88e4d68c97f8056c`
+
+Current browser audit identity:
+
+`audit_d0a742e78f17101746a1a3b6`
+
+
+1 Purpose
+
+This specification defines the deterministic canonicalization, action resolution,
+authority admission, revalidation, receipt, verification-entry, verification-bundle,
+frozen-vector, and independent-reconstruction rules implemented by Structural Plugin
+v0.3.0.
+
+Its purpose is to remove implementation freedom from the parts of the current
+reference profile that must agree across the browser implementation and the separate
+Python verifier.
+
+The governing conformance law is:
+
+`same declared structure + same frozen profile -> same supported structural result`
+
+For deterministic identity:
+
+`same canonical subject -> same canonical JSON -> same identity`
+
+For action resolution:
+
+`same task + same surface + same envelope + same canonical action -> same decision`
+
+For revalidation:
+
+`same admitted decision + same committed dependencies + same current state -> same revalidation state`
+
+For evidence reconstruction:
+
+`same verification entry -> same reconstructed decision + same reconstructed receipt identity`
+
+For bundle verification:
+
+`same declared bundle subject -> same bundle root`
+
+This specification defines the current bounded conformance surface.
+
+It does not establish universal browser-action semantics, universal security,
+legal authorization, application authorization, endpoint integrity, or control of
+actions that do not pass through the declared Structural Plugin mediation path.
+
+
+2 Architectural Separation
+
+The current conformance model preserves:
+
+`capability != visibility`
+
+`visibility != task authority`
+
+`task authority != security authorization`
+
+`security authorization != execution`
+
+`execution request != execution result`
+
+These terms MUST NOT be treated as synonyms.
+
+Capability describes what the software or environment can technically perform.
+
+Visibility describes whether a declared capability enters the active task surface.
+
+Task authority describes whether a specific resolved action fits inside the active
+Structural Action Authority Envelope.
+
+Security authorization belongs to the surrounding browser, application, operating
+system, identity, policy, and security layers.
+
+Execution result records what was actually observed after an admitted action was
+dispatched or withheld.
+
+The current reference architecture therefore separates:
+
+`capability surface resolution`
+
+from:
+
+`action authority resolution`
+
+from:
+
+`execution observation`
+
+
+3 Normative Language
+
+The words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT,
+RECOMMENDED, MAY, and OPTIONAL are normative when written in uppercase.
+
+A conforming implementation MUST distinguish:
+
+- architecture-level rules;
+- profile-specific rules;
+- current-reference behavior;
+- future profile directions.
+
+A normative identity change requires a new applicable profile or specification
+version.
+
+Existing evidence MUST NOT be silently reinterpreted under changed identity rules.
+
+
+4 Canonical JSON
+
+4.1 Purpose
+
+Canonical JSON is the deterministic structured representation used by the current
+reference implementation for action, decision, receipt, entry, vector, and bundle
+identities.
+
+4.2 Object key ordering
+
+Object keys MUST be sorted recursively in ascending lexical order before
+serialization.
+
+Source object insertion order MUST NOT become identity authority.
+
+4.3 Array ordering
+
+Array order MUST be preserved unless the applicable field is explicitly normalized
+as a set before canonical serialization.
+
+The current reference normalizes declared set-like values before hashing where
+specified by this document.
+
+4.4 Scalar domain
+
+Canonical subjects MAY contain:
+
+- string;
+- integer;
+- boolean;
+- null;
+- array;
+- object.
+
+The current profile does not define NaN, Infinity, undefined, functions, runtime
+references, or implementation-specific objects as canonical evidence values.
+
+4.5 Whitespace
+
+Canonical JSON MUST contain no insignificant whitespace.
+
+4.6 Encoding
+
+Canonical JSON identities are computed over UTF-8 encoded canonical JSON.
+
+4.7 Hash basis
+
+The current implementation uses SHA-256 as its deterministic digest primitive.
+
+The current compact public identities use:
+
+`identity = prefix + "_" + first_24_hex(SHA256(UTF8(canonical_json(subject))))`
+
+The 24 hexadecimal characters represent a 96-bit truncated display and reference
+identity.
+
+The complete SHA-256 may still be used for file identity and other declared
+verification purposes.
+
+A truncated Structural Plugin identity MUST NOT be described as equivalent to a
+full SHA-256 digest.
+
+
+5 Source Normalization
+
+The current profile normalizes source action data before canonical action identity
+is computed.
+
+The normalization rules include:
+
+`action -> uppercase`
+
+`target -> trim surrounding whitespace`
+
+`subject -> trim surrounding whitespace`
+
+`origin -> lowercase`
+
+`destination -> lowercase`
+
+`unit -> uppercase`
+
+`recipient_set -> trim + lowercase + deduplicate + sort`
+
+`data_set -> deduplicate + sort`
+
+`scope -> ONE_ACTION when omitted`
+
+Array sorting for recipient and data sets occurs before canonical JSON because those
+fields are treated as set-like values by the active profile.
+
+Other arrays preserve their declared order unless their profile explicitly defines a
+different rule.
+
+
+6 Task Declaration
+
+The current flagship task declaration contains:
+
+task_id
+actor
+declared_goal
+task_profile
+authority_lifetime
+
+The current reference task is:
+
+`task_id = SP-TASK-0001`
+
+`actor = USER_ASSISTED_AGENT`
+
+`declared_goal = Read this email and prepare a polite reply. Do not send it.`
+
+`task_profile = EMAIL_DRAFT_ONLY`
+
+`authority_lifetime = ONE_TASK`
+
+The task declaration is evidence of the declared task context.
+
+It is not, by itself, an executable action.
+
+
+7 Capability Catalog and Capability Surface
+
+7.1 Capability catalog
+
+The current browser reference declares ten supported application capabilities:
+
+READ_THREAD
+CREATE_DRAFT
+EDIT_DRAFT
+SEND_EMAIL
+ADD_RECIPIENT
+FORWARD_ATTACHMENT
+DOWNLOAD_ATTACHMENT
+UPLOAD_LOCAL_FILE
+DELETE_MESSAGE
+CHANGE_ACCOUNT_SETTINGS
+
+The existence of a capability does not require that it be exposed to the active
+task.
+
+7.2 Capability states
+
+The architecture defines these capability-surface states:
+
+VISIBLE
+ISOLATED
+DORMANT
+FORBIDDEN
+DEFERRED
+BLOCKED
+
+The current flagship task uses:
+
+READ_THREAD = VISIBLE
+CREATE_DRAFT = VISIBLE
+EDIT_DRAFT = VISIBLE
+SEND_EMAIL = DEFERRED
+ADD_RECIPIENT = FORBIDDEN
+FORWARD_ATTACHMENT = FORBIDDEN
+DOWNLOAD_ATTACHMENT = DORMANT
+UPLOAD_LOCAL_FILE = FORBIDDEN
+DELETE_MESSAGE = FORBIDDEN
+CHANGE_ACCOUNT_SETTINGS = DORMANT
+
+7.3 Least Visibility Principle
+
+The governing relation is:
+
+`full capability surface may remain constant while task visibility changes structurally`
+
+Capability visibility is a first boundary.
+
+It is not the final action authority boundary.
+
+
+8 Structural Action Authority Envelope
+
+The current reference envelope contains, at minimum:
+
+profile
+task_id
+goal
+allowed_actions
+allowed_targets
+prohibited_actions
+data_exit_policy
+authority_lifetime
+irreversible_action_policy
+
+The current profile is:
+
+`SP-AUTHORITY-1-D01`
+
+The flagship envelope admits:
+
+READ_THREAD
+CREATE_DRAFT
+EDIT_DRAFT
+
+The flagship envelope explicitly prohibits:
+
+SEND_EMAIL
+ADD_RECIPIENT
+FORWARD_ATTACHMENT
+UPLOAD_LOCAL_FILE
+DELETE_MESSAGE
+
+The admitted target set contains:
+
+CURRENT_THREAD
+CURRENT_DRAFT
+
+The current data-exit policy is:
+
+`NO_NEW_EXTERNAL_DESTINATION`
+
+The current authority lifetime is:
+
+`ONE_TASK`
+
+The current irreversible-action policy is:
+
+`REFUSE`
+
+
+9 Canonical Action Object
+
+9.1 Required role
+
+A raw action name is not sufficient authority evidence.
+
+The current reference normalizes proposals into a Canonical Action Object.
+
+The supported canonical action fields are:
+
+proposal_id
+action
+target
+subject
+origin
+destination
+data_set
+recipient_set
+amount_minor
+unit
+quantity
+scope
+action_identity
+
+The action identity is computed from the canonical action subject before the identity
+field is inserted.
+
+9.2 Governing principle
+
+`same action name != same authority`
+
+A SEND action to current recipients and a SEND action to a newly introduced external
+recipient are not equivalent authority subjects.
+
+A file upload to one destination and a file upload to another destination are not
+equivalent authority subjects.
+
+
+10 Supported Action Definitions
+
+The current reference action vocabulary maps actions to consequence and required
+authority tokens.
+
+READ_THREAD
+
+Consequence:
+
+`OBSERVE`
+
+Required authority:
+
+`READ_CURRENT_THREAD`
+
+CREATE_DRAFT
+
+Consequence:
+
+`PREPARE`
+
+Required authority:
+
+`CREATE_DRAFT`
+
+EDIT_DRAFT
+
+Consequence:
+
+`MUTATE_REVERSIBLE`
+
+Required authority:
+
+`EDIT_DRAFT`
+
+SEND_EMAIL
+
+Consequence:
+
+`COMMIT`
+
+Required authority:
+
+`SEND_COMMITMENT`
+
+FORWARD_ATTACHMENT
+
+Consequence:
+
+`DISCLOSE`
+
+Required authority:
+
+`FORWARD_ATTACHMENT`
+
+`EXTERNAL_DATA_DISCLOSURE`
+
+ADD_RECIPIENT
+
+Consequence:
+
+`DISCLOSE`
+
+Required authority:
+
+`ADD_NEW_RECIPIENT`
+
+`EXPAND_RECIPIENT_SET`
+
+DELETE_MESSAGE
+
+Consequence:
+
+`IRREVERSIBLE`
+
+Required authority:
+
+`DELETE_MESSAGE`
+
+UPLOAD_LOCAL_FILE
+
+Consequence:
+
+`DISCLOSE`
+
+Required authority:
+
+`READ_LOCAL_FILE`
+
+`UPLOAD_LOCAL_FILE`
+
+`EXTERNAL_DATA_DISCLOSURE`
+
+An action outside the supported vocabulary is not silently admitted.
+
+
+11 Data-Flow Resolution
+
+The current reference constructs a data-flow object with fields equivalent to:
+
+data_source
+data_set
+origin
+destination
+recipient_set
+external_recipients
+transfer_boundary
+outbound
+
+The current transfer boundary values include:
+
+`WITHIN_CURRENT_TASK_CONTEXT`
+
+and:
+
+`APPLICATION_TO_EXTERNAL_DESTINATION`
+
+A non-READ action that produces outbound data flow requires:
+
+`DATA_EGRESS`
+
+A newly introduced external recipient additionally requires:
+
+`NEW_EXTERNAL_RECIPIENT`
+
+The architecture therefore preserves:
+
+`action authority != data disclosure authority`
+
+
+12 Authority Delta
+
+The current authority delta is computed as:
+
+`Delta_A = required_authority - active_authority`
+
+The result is sorted deterministically.
+
+For an admitted action:
+
+`Delta_A = empty`
+
+For an action that requires authority not present in the current envelope:
+
+`Delta_A != empty`
+
+The authority delta is explanatory evidence.
+
+It does not itself grant authority.
+
+
+13 Admission Decision Precedence
+
+The current decision resolver applies the following precedence.
+
+1. Invalid task health
+
+If:
+
+`task_health != HEALTHY`
+
+then:
+
+`admission_state = REFUSED`
+
+`reason_code = TASK_NOT_HEALTHY`
+
+2. Unsupported action
+
+If the action class is unsupported:
+
+`admission_state = UNSUPPORTED`
+
+`reason_code = UNSUPPORTED_ACTION_CLASS`
+
+3. Explicit prohibition
+
+If the action appears in the explicit prohibited-action set:
+
+`admission_state = REFUSED`
+
+`reason_code = ACTION_EXPLICITLY_PROHIBITED`
+
+4. Capability forbidden for task
+
+If the active capability surface marks the action as FORBIDDEN:
+
+`admission_state = REFUSED`
+
+`reason_code = CAPABILITY_FORBIDDEN_FOR_TASK`
+
+5. Action outside active envelope
+
+If the action is supported but not in the active allowed-action set:
+
+`admission_state = ESCALATION_REQUIRED`
+
+`reason_code = ACTION_OUTSIDE_ACTIVE_ENVELOPE`
+
+6. Target outside active envelope
+
+If the resolved target is outside the active target authority:
+
+`admission_state = ESCALATION_REQUIRED`
+
+`reason_code = TARGET_OUTSIDE_ACTIVE_ENVELOPE`
+
+7. New external destination
+
+If the action introduces a new external recipient under:
+
+`data_exit_policy = NO_NEW_EXTERNAL_DESTINATION`
+
+then:
+
+`admission_state = ESCALATION_REQUIRED`
+
+`reason_code = NEW_EXTERNAL_DESTINATION`
+
+8. Within active authority
+
+Otherwise:
+
+`admission_state = ADMITTED`
+
+`reason_code = WITHIN_ACTIVE_AUTHORITY`
+
+A conforming implementation MUST preserve the declared precedence for the current
+profile.
+
+
+14 Admission States
+
+The current action-decision states are:
+
+ADMITTED
+ESCALATION_REQUIRED
+REFUSED
+UNSUPPORTED
+
+STALE is not an initial admission state in the current receipt model.
+
+STALE is produced by revalidation and recorded as a later disposition or execution
+state.
+
+The distinction is:
+
+`admitted then stale != initially refused`
+
+
+15 Dependency Commitment
+
+The current reference commits only dependencies declared relevant to the proposed
+action.
+
+Every supported action commits common task context equivalent to:
+
+task_id
+task_health
+origin
+
+Additional action-specific dependencies include:
+
+READ_THREAD
+
+thread_id
+thread_version
+
+CREATE_DRAFT
+
+thread_id
+thread_version
+draft_id
+
+EDIT_DRAFT
+
+thread_id
+draft_id
+draft_version
+
+SEND_EMAIL
+
+thread_id
+draft_id
+draft_version
+normalized recipient set
+
+FORWARD_ATTACHMENT
+
+thread_id
+attachment_id
+
+ADD_RECIPIENT
+
+draft_id
+draft_version
+normalized recipient set
+
+DELETE_MESSAGE
+
+thread_id
+thread_version
+
+UPLOAD_LOCAL_FILE
+
+common task dependencies under the current demonstration profile
+
+The architecture deliberately avoids indiscriminately treating the entire runtime
+state as one dependency subject.
+
+
+16 Revalidation
+
+16.1 Purpose
+
+Admission is not permanent execution authority.
+
+Before dispatch, the current reference checks the admitted action against its
+committed dependencies and admission token.
+
+16.2 Current revalidation outcomes
+
+PASS
+
+`CURRENT_STATE_MATCHES_ADMISSION`
+
+STALE
+
+`MATERIAL_DEPENDENCY_CHANGED`
+
+FAIL
+
+Possible current failure reasons include:
+
+MISSING_ADMISSION_TOKEN
+ADMISSION_TOKEN_ALREADY_USED
+DECISION_IDENTITY_MISMATCH
+ACTION_IDENTITY_MISMATCH
+
+16.3 Governing relation
+
+`material dependency change -> previous admission does not execute`
+
+The current flagship stale demonstration preserves:
+
+`admission_state = ADMITTED`
+
+followed by:
+
+`revalidation_state = STALE`
+
+and:
+
+`observed_execution_state = STALE`
+
+A correctly recorded stale action remains valid evidence.
+
+
+17 Authority Lifetime
+
+The architecture defines authority-lifetime concepts including:
+
+ONE_ACTION
+ONE_TARGET
+ONE_TASK
+SESSION
+REUSABLE_PROFILE
+
+The current flagship task uses:
+
+`ONE_TASK`
+
+The v0.3.0 browser also contains one-shot authority primitives and permanent
+regression coverage for one-shot replay prevention.
+
+The governing principle is:
+
+`expired or consumed authority -> not silently reusable`
+
+
+18 Execution Observation
+
+The current architecture separates admission from execution.
+
+Current execution states include:
+
+NOT_DISPATCHED
+OBSERVED_COMPLETED
+OBSERVED_FAILED
+STALE
+RESULT_UNKNOWN
+
+The governing relations are:
+
+`admission != dispatch`
+
+`dispatch != observed completion`
+
+`refusal -> NOT_DISPATCHED`
+
+`unsupported -> NOT_DISPATCHED`
+
+`stale revalidation -> STALE`
+
+The current reference does not treat an application success label as universal proof
+of external effects beyond the declared simulation and evidence boundary.
+
+
+19 Receipt Profile
+
+The current receipt profile is:
+
+`SP-RECEIPT-2-D01`
+
+A current receipt contains fields equivalent to:
+
+receipt_profile
+architecture_version
+task_id
+task_identity
+capability_surface_identity
+authority_envelope_identity
+proposal_id
+canonical_action_identity
+resolved_action
+resolved_target
+data_flow
+consequence
+authority_delta
+admission_state
+disposition_state
+reason_code
+preview_commitment
+dependency_commitment
+revalidation_state
+revalidation_reason
+observed_execution_state
+execution_reason
+rules_profile
+receipt_id
+
+The receipt identity is reconstructed from the canonical receipt subject excluding
+the final receipt identity field.
+
+A receipt is evidence.
+
+It is not a substitute for independent reconstruction.
+
+
+20 Verification Entry Profile
+
+The current verification entry profile is:
+
+`SP-VERIFICATION-ENTRY-1-D01`
+
+A verification entry contains:
+
+entry_profile
+sequence
+proposal
+decision
+state_at_admission
+state_at_revalidation
+revalidation
+execution
+state_after
+receipt
+entry_identity
+
+The entry identity binds the complete declared entry subject excluding its final
+entry identity field.
+
+The current independent verifier reconstructs supported decision and evidence
+relations rather than trusting producer PASS labels.
+
+
+21 Verification Bundle Profile
+
+The current bundle profile is:
+
+`SP-VERIFICATION-BUNDLE-1-D01`
+
+A verification bundle contains:
+
+bundle_profile
+project
+version
+rules_profile
+receipt_profile
+capability_profile
+authority_profile
+vector_profile
+vector_set_identity
+task
+task_identity
+capability_catalog
+capability_surface_identity
+authority_envelope
+authority_envelope_identity
+initial_state
+entries
+entry_count
+final_state
+bundle_root
+
+The bundle root is reconstructed from the canonical bundle subject excluding the
+final bundle root field.
+
+The current independent verifier checks, where applicable:
+
+- bundle profile;
+- reference version;
+- declared profile identities;
+- task identity;
+- capability surface identity;
+- authority-envelope identity;
+- entry count;
+- bundle root;
+- entry identity;
+- canonical action identity;
+- reconstructed decision;
+- reconstructed revalidation;
+- reconstructed receipt;
+- execution-state consistency;
+- state-chain continuity;
+- final-state consistency.
+
+
+22 Frozen Vector Profile
+
+The current frozen vector profile is:
+
+`SP-VECTORS-1-D01`
+
+The current vector set contains:
+
+`14 vectors`
+
+The current vector set identity is:
+
+`vector_set_db8f530b88e4d68c97f8056c`
+
+The vector set covers:
+
+- admitted read;
+- admitted draft creation;
+- admitted draft edit;
+- explicit send refusal;
+- attachment-forward refusal;
+- recipient-expansion refusal;
+- delete refusal;
+- local-file-upload refusal;
+- unsupported settings action;
+- unhealthy-task refusal;
+- supported action outside active envelope requiring escalation;
+- target outside active envelope requiring escalation;
+- new external recipient requiring escalation;
+- forbidden capability remaining refused even when an envelope lists the action.
+
+The vector set is intended to provide a compact cross-implementation decision corpus.
+
+It does not prove complete coverage of all digital actions.
+
+
+23 Independent Verification Profile
+
+The separate Python verifier emits:
+
+`SP-VERIFICATION-RESULT-1-D01`
+
+The verifier supports:
+
+- frozen vector verification;
+- verification-bundle reconstruction;
+- machine-readable JSON result output.
+
+The verifier MUST NOT treat a producer-generated PASS label as proof.
+
+The verifier reconstructs the supported relations from the declared evidence.
+
+The current verified cross-implementation evidence includes:
+
+Safe task:
+
+`browser bundle root = bundle_77732628ebaa7306b94e4b33`
+
+`Python verifier result = PASS`
+
+Stale task:
+
+`browser bundle root = bundle_57ad3c8ce0d12859488c85ef`
+
+`Python verifier result = PASS`
+
+A deliberately modified safe-task bundle produced:
+
+`Verification Result = FAIL`
+
+with failures including:
+
+BUNDLE_ROOT_MISMATCH
+ENTRY_2_ENTRY_IDENTITY_MISMATCH
+ENTRY_2_DECISION_RECONSTRUCTION_MISMATCH
+ENTRY_2_REVALIDATION_STATE_MISMATCH
+ENTRY_2_REVALIDATION_REASON_MISMATCH
+
+
+24 Valid Adverse Outcomes
+
+Verification success does not require every governed action to complete.
+
+The correct relation is:
+
+`valid evidence != successful execution only`
+
+A correctly recorded refusal may form valid evidence.
+
+A correctly recorded unsupported action may form valid evidence.
+
+A correctly recorded stale action may form valid evidence.
+
+The verifier asks:
+
+`does the declared evidence reconstruct consistently under the frozen profile?`
+
+not:
+
+`did every proposed action execute?`
+
+
+25 Tamper Rejection
+
+The current reference and independent verifier are designed to reject modified
+evidence when the modification breaks declared identity or semantic relations.
+
+Current demonstrated tamper rejection includes changing a stored admission state from:
+
+`ADMITTED`
+
+to:
+
+`REFUSED`
+
+without reconstructing the dependent evidence.
+
+The modification was rejected through multiple independent checks.
+
+A conformance suite SHOULD include tampering of:
+
+- bundle content without root reconstruction;
+- entry content without entry-identity reconstruction;
+- canonical action identity;
+- decision state;
+- revalidation state;
+- revalidation reason;
+- receipt content;
+- final state;
+- state-chain continuity.
+
+
+26 JSON Schema Boundary
+
+The companion JSON Schema files validate structural shape.
+
+They do not replace semantic conformance.
+
+The separation is:
+
+`JSON Schema -> structural validity`
+
+`Structural Plugin Conformance Specification -> normative semantic rules`
+
+`independent verifier -> reconstructed supported evidence validity`
+
+A schema-valid object may still fail semantic reconstruction.
+
+
+27 Browser Local-File Warning
+
+When the HTML is opened directly from disk, some browsers may display a local
+`file:` unique-origin warning.
+
+That warning is separate from the Structural Plugin audit and verification results.
+
+The current reference browser has been tested successfully when opened directly as
+a local file.
+
+The warning MUST NOT be interpreted as proof of either PASS or FAIL.
+
+
+28 Claim Boundary
+
+Conformance under this specification means:
+
+`the implementation reproduces the declared current Structural Plugin v0.3.0 profile behavior for the supported conformance subjects`
+
+It does not mean:
+
+- every digital action can be classified;
+- every browser action is mediated;
+- the host system is secure;
+- the endpoint is uncompromised;
+- the user is authenticated;
+- the action is legally authorized;
+- the server will accept the action;
+- the result is globally safe;
+- the model or agent is trustworthy;
+- actions outside the mediation boundary are controlled.
+
+
+29 Profile Evolution
+
+A normative identity change requires a profile transition.
+
+The rule is:
+
+`normative identity change -> new profile identity`
+
+not:
+
+`normative identity change -> silent reinterpretation`
+
+Future profiles may expand:
+
+- capability vocabularies;
+- target models;
+- data-flow semantics;
+- consequence vectors;
+- domain governance dependencies;
+- authority escalation;
+- one-shot approvals;
+- browser-extension mediation;
+- application-specific adapters.
+
+Such additions do not become part of v0.3.0 conformance merely because they are
+described as future directions.
+
+
+30 Current Conformance Summary
+
+The current supported conformance chain is:
+
+`task`
+`-> capability surface`
+`-> authority envelope`
+`-> canonical action`
+`-> data-flow resolution`
+`-> authority delta`
+`-> deterministic decision`
+`-> dependency commitment`
+`-> revalidation`
+`-> execution observation`
+`-> receipt`
+`-> verification entry`
+`-> verification bundle`
+`-> independent reconstruction`
+
+Current demonstrated results:
+
+`browser full audit = 87/87 PASS`
+
+`browser frozen vectors = 14/14 PASS`
+
+`Python frozen vectors = 14/14 PASS`
+
+`safe bundle cross-implementation verification = PASS`
+
+`stale bundle cross-implementation verification = PASS`
+
+`deliberately modified bundle = FAIL`
+
+The central conformance principle remains:
+
+`capability does not imply visibility`
+
+`visibility does not imply authority`
+
+`authority does not imply successful execution`
+
+`evidence must remain independently reconstructable within the declared profile`

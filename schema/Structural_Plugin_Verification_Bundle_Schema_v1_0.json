@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "Structural_Plugin_Verification_Bundle_Schema_v1_0.json",
+  "title": "Structural Plugin Verification Bundle Schema v1.0",
+  "description": "Structural validation schema for SP-VERIFICATION-BUNDLE-1-D01. Bundle roots, entry identities, decision reconstruction, receipt reconstruction, state-chain continuity, and final-state consistency require semantic verification.",
+  "type": "object",
+  "required": [
+    "bundle_profile",
+    "project",
+    "version",
+    "rules_profile",
+    "receipt_profile",
+    "capability_profile",
+    "authority_profile",
+    "vector_profile",
+    "vector_set_identity",
+    "task",
+    "task_identity",
+    "capability_catalog",
+    "capability_surface_identity",
+    "authority_envelope",
+    "authority_envelope_identity",
+    "initial_state",
+    "entries",
+    "entry_count",
+    "final_state",
+    "bundle_root"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "bundle_profile": {
+      "const": "SP-VERIFICATION-BUNDLE-1-D01"
+    },
+    "project": {
+      "const": "Structural Plugin"
+    },
+    "version": {
+      "const": "0.3.0"
+    },
+    "rules_profile": {
+      "const": "SP-ARCH-1-D02"
+    },
+    "receipt_profile": {
+      "const": "SP-RECEIPT-2-D01"
+    },
+    "capability_profile": {
+      "const": "SP-SURFACE-1-D01"
+    },
+    "authority_profile": {
+      "const": "SP-AUTHORITY-1-D01"
+    },
+    "vector_profile": {
+      "const": "SP-VECTORS-1-D01"
+    },
+    "vector_set_identity": {
+      "const": "vector_set_db8f530b88e4d68c97f8056c"
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "task_identity": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+_[0-9a-f]{24}$"
+    },
+    "capability_catalog": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object"
+      }
+    },
+    "capability_surface_identity": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+_[0-9a-f]{24}$"
+    },
+    "authority_envelope": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "authority_envelope_identity": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+_[0-9a-f]{24}$"
+    },
+    "initial_state": {
+      "type": "object",
+      "required": [
+        "task_health",
+        "origin",
+        "thread_id",
+        "thread_version",
+        "draft_id",
+        "draft_version",
+        "recipients",
+        "last_execution_state"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "task_health": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "thread_id": {
+          "type": "string"
+        },
+        "thread_version": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "draft_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "draft_version": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "recipients": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "last_execution_state": {
+          "type": "string"
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "Structural_Plugin_Verification_Entry_Schema_v1_0.json"
+      }
+    },
+    "entry_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "final_state": {
+      "type": "object",
+      "required": [
+        "task_health",
+        "origin",
+        "thread_id",
+        "thread_version",
+        "draft_id",
+        "draft_version",
+        "recipients",
+        "last_execution_state"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "task_health": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "thread_id": {
+          "type": "string"
+        },
+        "thread_version": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "draft_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "draft_version": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "recipients": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "last_execution_state": {
+          "type": "string"
+        }
+      }
+    },
+    "bundle_root": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+_[0-9a-f]{24}$"
+    }
+  }
+}

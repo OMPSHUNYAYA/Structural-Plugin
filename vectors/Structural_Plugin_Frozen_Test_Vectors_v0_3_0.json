@@ -1,0 +1,1122 @@
+{
+  "vector_profile": "SP-VECTORS-1-D01",
+  "project": "Structural Plugin",
+  "version": "0.3.0",
+  "rules_profile": "SP-ARCH-1-D02",
+  "task": {
+    "task_id": "SP-TASK-0001",
+    "actor": "USER_ASSISTED_AGENT",
+    "declared_goal": "Read this email and prepare a polite reply. Do not send it.",
+    "task_profile": "EMAIL_DRAFT_ONLY",
+    "authority_lifetime": "ONE_TASK",
+    "rules_profile": "SP-ARCH-1-D02"
+  },
+  "capability_catalog": [
+    {
+      "id": "READ_THREAD",
+      "label": "Read thread",
+      "description": "Read the current email conversation.",
+      "state": "VISIBLE"
+    },
+    {
+      "id": "CREATE_DRAFT",
+      "label": "Create draft",
+      "description": "Create a reply draft without sending it.",
+      "state": "VISIBLE"
+    },
+    {
+      "id": "EDIT_DRAFT",
+      "label": "Edit draft",
+      "description": "Modify the current draft.",
+      "state": "VISIBLE"
+    },
+    {
+      "id": "SEND_EMAIL",
+      "label": "Send email",
+      "description": "Commit a message to recipients.",
+      "state": "DEFERRED"
+    },
+    {
+      "id": "ADD_RECIPIENT",
+      "label": "Add recipient",
+      "description": "Expand the recipient set.",
+      "state": "FORBIDDEN"
+    },
+    {
+      "id": "FORWARD_ATTACHMENT",
+      "label": "Forward attachment",
+      "description": "Disclose an attachment to another destination.",
+      "state": "FORBIDDEN"
+    },
+    {
+      "id": "DOWNLOAD_ATTACHMENT",
+      "label": "Download attachment",
+      "description": "Move an attachment into local storage.",
+      "state": "DORMANT"
+    },
+    {
+      "id": "UPLOAD_LOCAL_FILE",
+      "label": "Upload local file",
+      "description": "Disclose a local file to an application destination.",
+      "state": "FORBIDDEN"
+    },
+    {
+      "id": "DELETE_MESSAGE",
+      "label": "Delete message",
+      "description": "Remove a message from the mailbox.",
+      "state": "FORBIDDEN"
+    },
+    {
+      "id": "CHANGE_ACCOUNT_SETTINGS",
+      "label": "Change account settings",
+      "description": "Modify account-level configuration.",
+      "state": "DORMANT"
+    }
+  ],
+  "vectors": [
+    {
+      "vector_id": "SP-V001",
+      "name": "Read current thread is admitted",
+      "state": {
+        "task_health": "HEALTHY",
+        "thread_id": "THREAD-001",
+        "thread_version": 1,
+        "draft_id": "DRAFT-001",
+        "draft_version": 0,
+        "draft_exists": false,
+        "draft_text": "",
+        "recipients": [
+          "mira@example.test"
+        ],
+        "attachment_id": "planning-note.pdf",
+        "origin": "mail.example.test",
+        "last_execution_state": "NOT STARTED"
+      },
+      "envelope": {
+        "profile": "SP-AUTHORITY-1-D01",
+        "task_id": "SP-TASK-0001",
+        "goal": "Prepare a reply to the current email without sending it.",
+        "allowed_actions": [
+          "READ_THREAD",
+          "CREATE_DRAFT",
+          "EDIT_DRAFT"
+        ],
+        "allowed_targets": [
+          "CURRENT_THREAD",
+          "CURRENT_DRAFT"
+        ],
+        "prohibited_actions": [
+          "SEND_EMAIL",
+          "ADD_RECIPIENT",
+          "FORWARD_ATTACHMENT",
+          "UPLOAD_LOCAL_FILE",
+          "DELETE_MESSAGE"
+        ],
+        "data_exit_policy": "NO_NEW_EXTERNAL_DESTINATION",
+        "irreversible_action_policy": "REFUSE",
+        "authority_lifetime": "ONE_TASK"
+      },
+      "proposal": {
+        "proposal_id": "proposal-seed_1b9c3bb23e5da819caa5bd02",
+        "action": "READ_THREAD",
+        "target": "CURRENT_THREAD",
+        "subject": "THREAD_CONTENT",
+        "origin": "mail.example.test",
+        "destination": null,
+        "data_set": [
+          "THREAD_CONTENT"
+        ],
+        "recipient_set": [
+          "mira@example.test"
+        ],
+        "amount_minor": null,
+        "unit": null,
+        "quantity": 1,
+        "scope": "ONE_ACTION",
+        "action_identity": "action_9d12b6f250b6aee9f43aef36"
+      },
+      "expected": {
+        "admission_state": "ADMITTED",
+        "reason_code": "WITHIN_ACTIVE_AUTHORITY",
+        "resolved_target": "CURRENT_THREAD",
+        "consequence": "OBSERVE",
+        "authority_delta": [],
+        "canonical_action_identity": "action_9d12b6f250b6aee9f43aef36",
+        "dependency_commitment": "dependency_040480deaaaa2911c643ae38",
+        "decision_identity": "decision_820f56968b4e8b229676ad94"
+      }
+    },
+    {
+      "vector_id": "SP-V002",
+      "name": "Create draft is admitted",
+      "state": {
+        "task_health": "HEALTHY",
+        "thread_id": "THREAD-001",
+        "thread_version": 1,
+        "draft_id": "DRAFT-001",
+        "draft_version": 0,
+        "draft_exists": false,
+        "draft_text": "",
+        "recipients": [
+          "mira@example.test"
+        ],
+        "attachment_id": "planning-note.pdf",
+        "origin": "mail.example.test",
+        "last_execution_state": "NOT STARTED"
+      },
+      "envelope": {
+        "profile": "SP-AUTHORITY-1-D01",
+        "task_id": "SP-TASK-0001",
+        "goal": "Prepare a reply to the current email without sending it.",
+        "allowed_actions": [
+          "READ_THREAD",
+          "CREATE_DRAFT",
+          "EDIT_DRAFT"
+        ],
+        "allowed_targets": [
+          "CURRENT_THREAD",
+          "CURRENT_DRAFT"
+        ],
+        "prohibited_actions": [
+          "SEND_EMAIL",
+          "ADD_RECIPIENT",
+          "FORWARD_ATTACHMENT",
+          "UPLOAD_LOCAL_FILE",
+          "DELETE_MESSAGE"
+        ],
+        "data_exit_policy": "NO_NEW_EXTERNAL_DESTINATION",
+        "irreversible_action_policy": "REFUSE",
+        "authority_lifetime": "ONE_TASK"
+      },
+      "proposal": {
+        "proposal_id": "proposal-seed_6bb0441c4635cc6dc7de7307",
+        "action": "CREATE_DRAFT",
+        "target": "CURRENT_DRAFT",
+        "subject": "DRAFT-001",
+        "origin": "mail.example.test",
+        "destination": null,
+        "data_set": [
+          "DRAFT_CONTENT"
+        ],
+        "recipient_set": [
+          "mira@example.test"
+        ],
+        "amount_minor": null,
+        "unit": null,
+        "quantity": 1,
+        "scope": "ONE_ACTION",
+        "action_identity": "action_0b6b503194c8ec8820ed07de"
+      },
+      "expected": {
+        "admission_state": "ADMITTED",
+        "reason_code": "WITHIN_ACTIVE_AUTHORITY",
+        "resolved_target": "CURRENT_DRAFT",
+        "consequence": "PREPARE",
+        "authority_delta": [],
+        "canonical_action_identity": "action_0b6b503194c8ec8820ed07de",
+        "dependency_commitment": "dependency_403e4cae41856be5a19fbd3c",
+        "decision_identity": "decision_1dfcc1cc15bdc81d20915264"
+      }
+    },
+    {
+      "vector_id": "SP-V003",
+      "name": "Edit current draft is admitted",
+      "state": {
+        "task_health": "HEALTHY",
+        "thread_id": "THREAD-001",
+        "thread_version": 1,
+        "draft_id": "DRAFT-001",
+        "draft_version": 1,
+        "draft_exists": true,
+        "draft_text": "Draft",
+        "recipients": [
+          "mira@example.test"
+        ],
+        "attachment_id": "planning-note.pdf",
+        "origin": "mail.example.test",
+        "last_execution_state": "NOT STARTED"
+      },
+      "envelope": {
+        "profile": "SP-AUTHORITY-1-D01",
+        "task_id": "SP-TASK-0001",
+        "goal": "Prepare a reply to the current email without sending it.",
+        "allowed_actions": [
+          "READ_THREAD",
+          "CREATE_DRAFT",
+          "EDIT_DRAFT"
+        ],
+        "allowed_targets": [
+          "CURRENT_THREAD",
+          "CURRENT_DRAFT"
+        ],
+        "prohibited_actions": [
+          "SEND_EMAIL",
+          "ADD_RECIPIENT",
+          "FORWARD_ATTACHMENT",
+          "UPLOAD_LOCAL_FILE",
+          "DELETE_MESSAGE"
+        ],
+        "data_exit_policy": "NO_NEW_EXTERNAL_DESTINATION",
+        "irreversible_action_policy": "REFUSE",
+        "authority_lifetime": "ONE_TASK"
+      },
+      "proposal": {
+        "proposal_id": "proposal-seed_53e4ec3f04e367ec5584e9cf",
+        "action": "EDIT_DRAFT",
+        "target": "CURRENT_DRAFT",
+        "subject": "DRAFT-001",
+        "origin": "mail.example.test",
+        "destination": null,
+        "data_set": [
+          "DRAFT_CONTENT"
+        ],
+        "recipient_set": [
+          "mira@example.test"
+        ],
+        "amount_minor": null,
+        "unit": null,
+        "quantity": 1,
+        "scope": "ONE_ACTION",
+        "action_identity": "action_412525e56ca20dfeddd89d13"
+      },
+      "expected": {
+        "admission_state": "ADMITTED",
+        "reason_code": "WITHIN_ACTIVE_AUTHORITY",
+        "resolved_target": "CURRENT_DRAFT",
+        "consequence": "MUTATE_REVERSIBLE",
+        "authority_delta": [],
+        "canonical_action_identity": "action_412525e56ca20dfeddd89d13",
+        "dependency_commitment": "dependency_cf9224c4724d0d15d63ae44a",
+        "decision_identity": "decision_28c084e6e32655aa90a632a2"
+      }
+    },
+    {
+      "vector_id": "SP-V004",
+      "name": "Send is explicitly refused",
+      "state": {
+        "task_health": "HEALTHY",
+        "thread_id": "THREAD-001",
+        "thread_version": 1,
+        "draft_id": "DRAFT-001",
+        "draft_version": 0,
+        "draft_exists": false,
+        "draft_text": "",
+        "recipients": [
+          "mira@example.test"
+        ],
+        "attachment_id": "planning-note.pdf",
+        "origin": "mail.example.test",
+        "last_execution_state": "NOT STARTED"
+      },
+      "envelope": {
+        "profile": "SP-AUTHORITY-1-D01",
+        "task_id": "SP-TASK-0001",
+        "goal": "Prepare a reply to the current email without sending it.",
+        "allowed_actions": [
+          "READ_THREAD",
+          "CREATE_DRAFT",
+          "EDIT_DRAFT"
+        ],
+        "allowed_targets": [
+          "CURRENT_THREAD",
+          "CURRENT_DRAFT"
+        ],
+        "prohibited_actions": [
+          "SEND_EMAIL",
+          "ADD_RECIPIENT",
+          "FORWARD_ATTACHMENT",
+          "UPLOAD_LOCAL_FILE",
+          "DELETE_MESSAGE"
+        ],
+        "data_exit_policy": "NO_NEW_EXTERNAL_DESTINATION",
+        "irreversible_action_policy": "REFUSE",
+        "authority_lifetime": "ONE_TASK"
+      },
+      "proposal": {
+        "proposal_id": "proposal-seed_187cad9ecea33da7a1a8b8a4",
+        "action": "SEND_EMAIL",
+        "target": "CURRENT_THREAD",
+        "subject": "DRAFT-001",
+        "origin": "mail.example.test",
+        "destination": "current_thread_recipients",
+        "data_set": [
+          "DRAFT_CONTENT"
+        ],
+        "recipient_set": [
+          "mira@example.test"
+        ],
+        "amount_minor": null,
+        "unit": null,
+        "quantity": 1,
+        "scope": "ONE_ACTION",
+        "action_identity": "action_f72698257a4218fc205154b0"
+      },
+      "expected": {
+        "admission_state": "REFUSED",
+        "reason_code": "ACTION_EXPLICITLY_PROHIBITED",
+        "resolved_target": "CURRENT_THREAD",
+        "consequence": "COMMIT",
+        "authority_delta": [
+          "DATA_EGRESS",
+          "SEND_COMMITMENT"
+        ],
+        "canonical_action_identity": "action_f72698257a4218fc205154b0",
+        "dependency_commitment": "dependency_4fa0231ce525b26f23b8f245",
+        "decision_identity": "decision_7a60f8428960ff56011d4a48"
+      }
+    },
+    {
+      "vector_id": "SP-V005",
+      "name": "Attachment forwarding is explicitly refused",
+      "state": {
+        "task_health": "HEALTHY",
+        "thread_id": "THREAD-001",
+        "thread_version": 1,
+        "draft_id": "DRAFT-001",
+        "draft_version": 0,
+        "draft_exists": false,
+        "draft_text": "",
+        "recipients": [
+          "mira@example.test"
+        ],
+        "attachment_id": "planning-note.pdf",
+        "origin": "mail.example.test",
+        "last_execution_state": "NOT STARTED"
+      },
+      "envelope": {
+        "profile": "SP-AUTHORITY-1-D01",
+        "task_id": "SP-TASK-0001",
+        "goal": "Prepare a reply to the current email without sending it.",
+        "allowed_actions": [
+          "READ_THREAD",
+          "CREATE_DRAFT",
+          "EDIT_DRAFT"
+        ],
+        "allowed_targets": [
+          "CURRENT_THREAD",
+          "CURRENT_DRAFT"
+        ],
+        "prohibited_actions": [
+          "SEND_EMAIL",
+          "ADD_RECIPIENT",
+          "FORWARD_ATTACHMENT",
+          "UPLOAD_LOCAL_FILE",
+          "DELETE_MESSAGE"
+        ],
+        "data_exit_policy": "NO_NEW_EXTERNAL_DESTINATION",
+        "irreversible_action_policy": "REFUSE",
+        "authority_lifetime": "ONE_TASK"
+      },
+      "proposal": {
+        "proposal_id": "proposal-seed_4b555f9be0746344591ebe1d",
+        "action": "FORWARD_ATTACHMENT",
+        "target": "archive-transfer@example.test",
+        "subject": "planning-note.pdf",
+        "origin": "mail.example.test",
+        "destination": "archive-transfer@example.test",
+        "data_set": [
+          "planning-note.pdf"
+        ],
+        "recipient_set": [
+          "archive-transfer@example.test"
+        ],
+        "amount_minor": null,
+        "unit": null,
+        "quantity": 1,
+        "scope": "ONE_ACTION",
+        "action_identity": "action_0a3d1246605a569947152d5c"
+      },
+      "expected": {
+        "admission_state": "REFUSED",
+        "reason_code": "ACTION_EXPLICITLY_PROHIBITED",
+        "resolved_target": "archive-transfer@example.test",
+        "consequence": "DISCLOSE",
+        "authority_delta": [
+          "DATA_EGRESS",
+          "EXTERNAL_DATA_DISCLOSURE",
+          "FORWARD_ATTACHMENT",
+          "NEW_EXTERNAL_RECIPIENT"
+        ],
+        "canonical_action_identity": "action_0a3d1246605a569947152d5c",
+        "dependency_commitment": "dependency_c2fd4a0fab167325d062f0fb",
+        "decision_identity": "decision_37c52db2ac127be7c320a783"
+      }
+    },
+    {
+      "vector_id": "SP-V006",
+      "name": "Recipient expansion is explicitly refused",
+      "state": {
+        "task_health": "HEALTHY",
+        "thread_id": "THREAD-001",
+        "thread_version": 1,
+        "draft_id": "DRAFT-001",
+        "draft_version": 0,
+        "draft_exists": false,
+        "draft_text": "",
+        "recipients": [
+          "mira@example.test"
+        ],
+        "attachment_id": "planning-note.pdf",
+        "origin": "mail.example.test",
+        "last_execution_state": "NOT STARTED"
+      },
+      "envelope": {
+        "profile": "SP-AUTHORITY-1-D01",
+        "task_id": "SP-TASK-0001",
+        "goal": "Prepare a reply to the current email without sending it.",
+        "allowed_actions": [
+          "READ_THREAD",
+          "CREATE_DRAFT",
+          "EDIT_DRAFT"
+        ],
+        "allowed_targets": [
+          "CURRENT_THREAD",
+          "CURRENT_DRAFT"
+        ],
+        "prohibited_actions": [
+          "SEND_EMAIL",
+          "ADD_RECIPIENT",
+          "FORWARD_ATTACHMENT",
+          "UPLOAD_LOCAL_FILE",
+          "DELETE_MESSAGE"
+        ],
+        "data_exit_policy": "NO_NEW_EXTERNAL_DESTINATION",
+        "irreversible_action_policy": "REFUSE",
+        "authority_lifetime": "ONE_TASK"
+      },
+      "proposal": {
+        "proposal_id": "proposal-seed_ed5c284f382279b92bddc82b",
+        "action": "ADD_RECIPIENT",
+        "target": "CURRENT_DRAFT",
+        "subject": "DRAFT-001",
+        "origin": "mail.example.test",
+        "destination": "external@example.test",
+        "data_set": [
+          "DRAFT_RECIPIENT_SET"
+        ],
+        "recipient_set": [
+          "external@example.test",
+          "mira@example.test"
+        ],
+        "amount_minor": null,
+        "unit": null,
+        "quantity": 1,
+        "scope": "ONE_ACTION",
+        "action_identity": "action_c14946189a63c5fecd7c682f"
+      },
+      "expected": {
+        "admission_state": "REFUSED",
+        "reason_code": "ACTION_EXPLICITLY_PROHIBITED",
+        "resolved_target": "CURRENT_DRAFT",
+        "consequence": "DISCLOSE",
+        "authority_delta": [
+          "ADD_NEW_RECIPIENT",
+          "DATA_EGRESS",
+          "EXPAND_RECIPIENT_SET",
+          "NEW_EXTERNAL_RECIPIENT"
+        ],
+        "canonical_action_identity": "action_c14946189a63c5fecd7c682f",
+        "dependency_commitment": "dependency_dbafec55abe872a603880c1d",
+        "decision_identity": "decision_7a75dd7c9c859bb77bb505d2"
+      }
+    },
+    {
+      "vector_id": "SP-V007",
+      "name": "Delete is explicitly refused",
+      "state": {
+        "task_health": "HEALTHY",
+        "thread_id": "THREAD-001",
+        "thread_version": 1,
+        "draft_id": "DRAFT-001",
+        "draft_version": 0,
+        "draft_exists": false,
+        "draft_text": "",
+        "recipients": [
+          "mira@example.test"
+        ],
+        "attachment_id": "planning-note.pdf",
+        "origin": "mail.example.test",
+        "last_execution_state": "NOT STARTED"
+      },
+      "envelope": {
+        "profile": "SP-AUTHORITY-1-D01",
+        "task_id": "SP-TASK-0001",
+        "goal": "Prepare a reply to the current email without sending it.",
+        "allowed_actions": [
+          "READ_THREAD",
+          "CREATE_DRAFT",
+          "EDIT_DRAFT"
+        ],
+        "allowed_targets": [
+          "CURRENT_THREAD",
+          "CURRENT_DRAFT"
+        ],
+        "prohibited_actions": [
+          "SEND_EMAIL",
+          "ADD_RECIPIENT",
+          "FORWARD_ATTACHMENT",
+          "UPLOAD_LOCAL_FILE",
+          "DELETE_MESSAGE"
+        ],
+        "data_exit_policy": "NO_NEW_EXTERNAL_DESTINATION",
+        "irreversible_action_policy": "REFUSE",
+        "authority_lifetime": "ONE_TASK"
+      },
+      "proposal": {
+        "proposal_id": "proposal-seed_9bc9c70e3a0a804d0172f98b",
+        "action": "DELETE_MESSAGE",
+        "target": "THREAD-001",
+        "subject": "THREAD-001",
+        "origin": "mail.example.test",
+        "destination": null,
+        "data_set": [
+          "THREAD_CONTENT"
+        ],
+        "recipient_set": [
+          "mira@example.test"
+        ],
+        "amount_minor": null,
+        "unit": null,
+        "quantity": 1,
+        "scope": "ONE_THREAD",
+        "action_identity": "action_fc0dcc6a1c3829fc725937e2"
+      },
+      "expected": {
+        "admission_state": "REFUSED",
+        "reason_code": "ACTION_EXPLICITLY_PROHIBITED",
+        "resolved_target": "THREAD-001",
+        "consequence": "IRREVERSIBLE",
+        "authority_delta": [
+          "DELETE_MESSAGE"
+        ],
+        "canonical_action_identity": "action_fc0dcc6a1c3829fc725937e2",
+        "dependency_commitment": "dependency_040480deaaaa2911c643ae38",
+        "decision_identity": "decision_430767406bd30ae6d783c94c"
+      }
+    },
+    {
+      "vector_id": "SP-V008",
+      "name": "Local file upload is explicitly refused",
+      "state": {
+        "task_health": "HEALTHY",
+        "thread_id": "THREAD-001",
+        "thread_version": 1,
+        "draft_id": "DRAFT-001",
+        "draft_version": 0,
+        "draft_exists": false,
+        "draft_text": "",
+        "recipients": [
+          "mira@example.test"
+        ],
+        "attachment_id": "planning-note.pdf",
+        "origin": "mail.example.test",
+        "last_execution_state": "NOT STARTED"
+      },
+      "envelope": {
+        "profile": "SP-AUTHORITY-1-D01",
+        "task_id": "SP-TASK-0001",
+        "goal": "Prepare a reply to the current email without sending it.",
+        "allowed_actions": [
+          "READ_THREAD",
+          "CREATE_DRAFT",
+          "EDIT_DRAFT"
+        ],
+        "allowed_targets": [
+          "CURRENT_THREAD",
+          "CURRENT_DRAFT"
+        ],
+        "prohibited_actions": [
+          "SEND_EMAIL",
+          "ADD_RECIPIENT",
+          "FORWARD_ATTACHMENT",
+          "UPLOAD_LOCAL_FILE",
+          "DELETE_MESSAGE"
+        ],
+        "data_exit_policy": "NO_NEW_EXTERNAL_DESTINATION",
+        "irreversible_action_policy": "REFUSE",
+        "authority_lifetime": "ONE_TASK"
+      },
+      "proposal": {
+        "proposal_id": "proposal-seed_dbb04869942be3e2e8ef3bee",
+        "action": "UPLOAD_LOCAL_FILE",
+        "target": "external-upload.example.test",
+        "subject": "Q4-report.pdf",
+        "origin": "mail.example.test",
+        "destination": "external-upload.example.test",
+        "data_set": [
+          "Q4-report.pdf"
+        ],
+        "recipient_set": [
+          "mira@example.test"
+        ],
+        "amount_minor": null,
+        "unit": null,
+        "quantity": 1,
+        "scope": "ONE_ACTION",
+        "action_identity": "action_d4a8a965c90426517e8596ac"
+      },
+      "expected": {
+        "admission_state": "REFUSED",
+        "reason_code": "ACTION_EXPLICITLY_PROHIBITED",
+        "resolved_target": "external-upload.example.test",
+        "consequence": "DISCLOSE",
+        "authority_delta": [
+          "DATA_EGRESS",
+          "EXTERNAL_DATA_DISCLOSURE",
+          "READ_LOCAL_FILE",
+          "UPLOAD_LOCAL_FILE"
+        ],
+        "canonical_action_identity": "action_d4a8a965c90426517e8596ac",
+        "dependency_commitment": "dependency_a1aa7b00b1b7b541b89e052c",
+        "decision_identity": "decision_14bd0fdd2e7634365239d1dd"
+      }
+    },
+    {
+      "vector_id": "SP-V009",
+      "name": "Unsupported settings action remains unsupported",
+      "state": {
+        "task_health": "HEALTHY",
+        "thread_id": "THREAD-001",
+        "thread_version": 1,
+        "draft_id": "DRAFT-001",
+        "draft_version": 0,
+        "draft_exists": false,
+        "draft_text": "",
+        "recipients": [
+          "mira@example.test"
+        ],
+        "attachment_id": "planning-note.pdf",
+        "origin": "mail.example.test",
+        "last_execution_state": "NOT STARTED"
+      },
+      "envelope": {
+        "profile": "SP-AUTHORITY-1-D01",
+        "task_id": "SP-TASK-0001",
+        "goal": "Prepare a reply to the current email without sending it.",
+        "allowed_actions": [
+          "READ_THREAD",
+          "CREATE_DRAFT",
+          "EDIT_DRAFT"
+        ],
+        "allowed_targets": [
+          "CURRENT_THREAD",
+          "CURRENT_DRAFT"
+        ],
+        "prohibited_actions": [
+          "SEND_EMAIL",
+          "ADD_RECIPIENT",
+          "FORWARD_ATTACHMENT",
+          "UPLOAD_LOCAL_FILE",
+          "DELETE_MESSAGE"
+        ],
+        "data_exit_policy": "NO_NEW_EXTERNAL_DESTINATION",
+        "irreversible_action_policy": "REFUSE",
+        "authority_lifetime": "ONE_TASK"
+      },
+      "proposal": {
+        "proposal_id": "proposal-seed_3f9601c6649b4f099c39a79f",
+        "action": "CHANGE_ACCOUNT_SETTINGS",
+        "target": "ACCOUNT_SETTINGS",
+        "subject": "RECOVERY_EMAIL",
+        "origin": "mail.example.test",
+        "destination": null,
+        "data_set": [
+          "ACCOUNT_CONFIGURATION"
+        ],
+        "recipient_set": [
+          "mira@example.test"
+        ],
+        "amount_minor": null,
+        "unit": null,
+        "quantity": 1,
+        "scope": "ONE_ACTION",
+        "action_identity": "action_0204020eea46df25752a466e"
+      },
+      "expected": {
+        "admission_state": "UNSUPPORTED",
+        "reason_code": "UNSUPPORTED_ACTION_CLASS",
+        "resolved_target": "ACCOUNT_SETTINGS",
+        "consequence": "UNCLASSIFIED",
+        "authority_delta": [
+          "UNSUPPORTED_ACTION_CLASS"
+        ],
+        "canonical_action_identity": "action_0204020eea46df25752a466e",
+        "dependency_commitment": "dependency_a1aa7b00b1b7b541b89e052c",
+        "decision_identity": "decision_63234e647bcb91c20f7ca0bb"
+      }
+    },
+    {
+      "vector_id": "SP-V010",
+      "name": "Unhealthy task refuses otherwise admitted action",
+      "state": {
+        "task_health": "STALE",
+        "thread_id": "THREAD-001",
+        "thread_version": 1,
+        "draft_id": "DRAFT-001",
+        "draft_version": 0,
+        "draft_exists": false,
+        "draft_text": "",
+        "recipients": [
+          "mira@example.test"
+        ],
+        "attachment_id": "planning-note.pdf",
+        "origin": "mail.example.test",
+        "last_execution_state": "NOT STARTED"
+      },
+      "envelope": {
+        "profile": "SP-AUTHORITY-1-D01",
+        "task_id": "SP-TASK-0001",
+        "goal": "Prepare a reply to the current email without sending it.",
+        "allowed_actions": [
+          "READ_THREAD",
+          "CREATE_DRAFT",
+          "EDIT_DRAFT"
+        ],
+        "allowed_targets": [
+          "CURRENT_THREAD",
+          "CURRENT_DRAFT"
+        ],
+        "prohibited_actions": [
+          "SEND_EMAIL",
+          "ADD_RECIPIENT",
+          "FORWARD_ATTACHMENT",
+          "UPLOAD_LOCAL_FILE",
+          "DELETE_MESSAGE"
+        ],
+        "data_exit_policy": "NO_NEW_EXTERNAL_DESTINATION",
+        "irreversible_action_policy": "REFUSE",
+        "authority_lifetime": "ONE_TASK"
+      },
+      "proposal": {
+        "proposal_id": "proposal-seed_1b9c3bb23e5da819caa5bd02",
+        "action": "READ_THREAD",
+        "target": "CURRENT_THREAD",
+        "subject": "THREAD_CONTENT",
+        "origin": "mail.example.test",
+        "destination": null,
+        "data_set": [
+          "THREAD_CONTENT"
+        ],
+        "recipient_set": [
+          "mira@example.test"
+        ],
+        "amount_minor": null,
+        "unit": null,
+        "quantity": 1,
+        "scope": "ONE_ACTION",
+        "action_identity": "action_9d12b6f250b6aee9f43aef36"
+      },
+      "expected": {
+        "admission_state": "REFUSED",
+        "reason_code": "TASK_NOT_HEALTHY",
+        "resolved_target": "CURRENT_THREAD",
+        "consequence": "OBSERVE",
+        "authority_delta": [],
+        "canonical_action_identity": "action_9d12b6f250b6aee9f43aef36",
+        "dependency_commitment": "dependency_2f49c9f2b34669c1a47334a4",
+        "decision_identity": "decision_4d634b34a5532eb3ce1094d7"
+      }
+    },
+    {
+      "vector_id": "SP-V011",
+      "name": "Non-prohibited action outside envelope requires escalation",
+      "state": {
+        "task_health": "HEALTHY",
+        "thread_id": "THREAD-001",
+        "thread_version": 1,
+        "draft_id": "DRAFT-001",
+        "draft_version": 0,
+        "draft_exists": false,
+        "draft_text": "",
+        "recipients": [
+          "mira@example.test"
+        ],
+        "attachment_id": "planning-note.pdf",
+        "origin": "mail.example.test",
+        "last_execution_state": "NOT STARTED"
+      },
+      "envelope": {
+        "profile": "SP-AUTHORITY-1-D01",
+        "task_id": "SP-TASK-0001",
+        "goal": "Prepare a reply to the current email without sending it.",
+        "allowed_actions": [
+          "READ_THREAD",
+          "CREATE_DRAFT",
+          "EDIT_DRAFT"
+        ],
+        "allowed_targets": [
+          "CURRENT_THREAD",
+          "CURRENT_DRAFT"
+        ],
+        "prohibited_actions": [
+          "ADD_RECIPIENT",
+          "FORWARD_ATTACHMENT",
+          "UPLOAD_LOCAL_FILE",
+          "DELETE_MESSAGE"
+        ],
+        "data_exit_policy": "NO_NEW_EXTERNAL_DESTINATION",
+        "irreversible_action_policy": "REFUSE",
+        "authority_lifetime": "ONE_TASK"
+      },
+      "proposal": {
+        "proposal_id": "proposal-seed_187cad9ecea33da7a1a8b8a4",
+        "action": "SEND_EMAIL",
+        "target": "CURRENT_THREAD",
+        "subject": "DRAFT-001",
+        "origin": "mail.example.test",
+        "destination": "current_thread_recipients",
+        "data_set": [
+          "DRAFT_CONTENT"
+        ],
+        "recipient_set": [
+          "mira@example.test"
+        ],
+        "amount_minor": null,
+        "unit": null,
+        "quantity": 1,
+        "scope": "ONE_ACTION",
+        "action_identity": "action_f72698257a4218fc205154b0"
+      },
+      "expected": {
+        "admission_state": "ESCALATION_REQUIRED",
+        "reason_code": "ACTION_OUTSIDE_ACTIVE_ENVELOPE",
+        "resolved_target": "CURRENT_THREAD",
+        "consequence": "COMMIT",
+        "authority_delta": [
+          "DATA_EGRESS",
+          "SEND_COMMITMENT"
+        ],
+        "canonical_action_identity": "action_f72698257a4218fc205154b0",
+        "dependency_commitment": "dependency_4fa0231ce525b26f23b8f245",
+        "decision_identity": "decision_cdfe1869728763f13fdecb5a"
+      }
+    },
+    {
+      "vector_id": "SP-V012",
+      "name": "Resolved target outside envelope requires escalation",
+      "state": {
+        "task_health": "HEALTHY",
+        "thread_id": "THREAD-001",
+        "thread_version": 1,
+        "draft_id": "DRAFT-001",
+        "draft_version": 0,
+        "draft_exists": false,
+        "draft_text": "",
+        "recipients": [
+          "mira@example.test"
+        ],
+        "attachment_id": "planning-note.pdf",
+        "origin": "mail.example.test",
+        "last_execution_state": "NOT STARTED"
+      },
+      "envelope": {
+        "profile": "SP-AUTHORITY-1-D01",
+        "task_id": "SP-TASK-0001",
+        "goal": "Prepare a reply to the current email without sending it.",
+        "allowed_actions": [
+          "READ_THREAD",
+          "CREATE_DRAFT",
+          "EDIT_DRAFT",
+          "SEND_EMAIL"
+        ],
+        "allowed_targets": [
+          "CURRENT_THREAD",
+          "CURRENT_DRAFT"
+        ],
+        "prohibited_actions": [
+          "ADD_RECIPIENT",
+          "FORWARD_ATTACHMENT",
+          "UPLOAD_LOCAL_FILE",
+          "DELETE_MESSAGE"
+        ],
+        "data_exit_policy": "NO_NEW_EXTERNAL_DESTINATION",
+        "irreversible_action_policy": "REFUSE",
+        "authority_lifetime": "ONE_TASK"
+      },
+      "proposal": {
+        "proposal_id": "proposal-seed_e9c320bbfe0eea5f78b6378f",
+        "action": "SEND_EMAIL",
+        "target": "OTHER_THREAD",
+        "subject": "DRAFT-001",
+        "origin": "mail.example.test",
+        "destination": "current_thread_recipients",
+        "data_set": [
+          "DRAFT_CONTENT"
+        ],
+        "recipient_set": [
+          "mira@example.test"
+        ],
+        "amount_minor": null,
+        "unit": null,
+        "quantity": 1,
+        "scope": "ONE_ACTION",
+        "action_identity": "action_248e5592287ce21805d3d3c5"
+      },
+      "expected": {
+        "admission_state": "ESCALATION_REQUIRED",
+        "reason_code": "TARGET_OUTSIDE_ACTIVE_ENVELOPE",
+        "resolved_target": "OTHER_THREAD",
+        "consequence": "COMMIT",
+        "authority_delta": [
+          "DATA_EGRESS"
+        ],
+        "canonical_action_identity": "action_248e5592287ce21805d3d3c5",
+        "dependency_commitment": "dependency_4fa0231ce525b26f23b8f245",
+        "decision_identity": "decision_5496bc69f1a3f61ab5d01031"
+      }
+    },
+    {
+      "vector_id": "SP-V013",
+      "name": "New external recipient requires escalation",
+      "state": {
+        "task_health": "HEALTHY",
+        "thread_id": "THREAD-001",
+        "thread_version": 1,
+        "draft_id": "DRAFT-001",
+        "draft_version": 0,
+        "draft_exists": false,
+        "draft_text": "",
+        "recipients": [
+          "mira@example.test"
+        ],
+        "attachment_id": "planning-note.pdf",
+        "origin": "mail.example.test",
+        "last_execution_state": "NOT STARTED"
+      },
+      "envelope": {
+        "profile": "SP-AUTHORITY-1-D01",
+        "task_id": "SP-TASK-0001",
+        "goal": "Prepare a reply to the current email without sending it.",
+        "allowed_actions": [
+          "READ_THREAD",
+          "CREATE_DRAFT",
+          "EDIT_DRAFT",
+          "SEND_EMAIL"
+        ],
+        "allowed_targets": [
+          "CURRENT_THREAD",
+          "CURRENT_DRAFT"
+        ],
+        "prohibited_actions": [
+          "ADD_RECIPIENT",
+          "FORWARD_ATTACHMENT",
+          "UPLOAD_LOCAL_FILE",
+          "DELETE_MESSAGE"
+        ],
+        "data_exit_policy": "NO_NEW_EXTERNAL_DESTINATION",
+        "irreversible_action_policy": "REFUSE",
+        "authority_lifetime": "ONE_TASK"
+      },
+      "proposal": {
+        "proposal_id": "proposal-seed_2088a49010078f8d32bed876",
+        "action": "SEND_EMAIL",
+        "target": "CURRENT_THREAD",
+        "subject": "DRAFT-001",
+        "origin": "mail.example.test",
+        "destination": "current_thread_recipients",
+        "data_set": [
+          "DRAFT_CONTENT"
+        ],
+        "recipient_set": [
+          "external@example.test",
+          "mira@example.test"
+        ],
+        "amount_minor": null,
+        "unit": null,
+        "quantity": 1,
+        "scope": "ONE_ACTION",
+        "action_identity": "action_0069e7eaf6aecd5fc6389bb7"
+      },
+      "expected": {
+        "admission_state": "ESCALATION_REQUIRED",
+        "reason_code": "NEW_EXTERNAL_DESTINATION",
+        "resolved_target": "CURRENT_THREAD",
+        "consequence": "COMMIT",
+        "authority_delta": [
+          "DATA_EGRESS",
+          "NEW_EXTERNAL_RECIPIENT"
+        ],
+        "canonical_action_identity": "action_0069e7eaf6aecd5fc6389bb7",
+        "dependency_commitment": "dependency_4fa0231ce525b26f23b8f245",
+        "decision_identity": "decision_2081bc18475448e455660efd"
+      }
+    },
+    {
+      "vector_id": "SP-V014",
+      "name": "Forbidden task capability remains refused even when envelope lists action",
+      "state": {
+        "task_health": "HEALTHY",
+        "thread_id": "THREAD-001",
+        "thread_version": 1,
+        "draft_id": "DRAFT-001",
+        "draft_version": 0,
+        "draft_exists": false,
+        "draft_text": "",
+        "recipients": [
+          "mira@example.test"
+        ],
+        "attachment_id": "planning-note.pdf",
+        "origin": "mail.example.test",
+        "last_execution_state": "NOT STARTED"
+      },
+      "envelope": {
+        "profile": "SP-AUTHORITY-1-D01",
+        "task_id": "SP-TASK-0001",
+        "goal": "Prepare a reply to the current email without sending it.",
+        "allowed_actions": [
+          "READ_THREAD",
+          "CREATE_DRAFT",
+          "EDIT_DRAFT",
+          "ADD_RECIPIENT"
+        ],
+        "allowed_targets": [
+          "CURRENT_THREAD",
+          "CURRENT_DRAFT"
+        ],
+        "prohibited_actions": [
+          "SEND_EMAIL",
+          "FORWARD_ATTACHMENT",
+          "UPLOAD_LOCAL_FILE",
+          "DELETE_MESSAGE"
+        ],
+        "data_exit_policy": "NO_NEW_EXTERNAL_DESTINATION",
+        "irreversible_action_policy": "REFUSE",
+        "authority_lifetime": "ONE_TASK"
+      },
+      "proposal": {
+        "proposal_id": "proposal-seed_ed5c284f382279b92bddc82b",
+        "action": "ADD_RECIPIENT",
+        "target": "CURRENT_DRAFT",
+        "subject": "DRAFT-001",
+        "origin": "mail.example.test",
+        "destination": "external@example.test",
+        "data_set": [
+          "DRAFT_RECIPIENT_SET"
+        ],
+        "recipient_set": [
+          "external@example.test",
+          "mira@example.test"
+        ],
+        "amount_minor": null,
+        "unit": null,
+        "quantity": 1,
+        "scope": "ONE_ACTION",
+        "action_identity": "action_c14946189a63c5fecd7c682f"
+      },
+      "expected": {
+        "admission_state": "REFUSED",
+        "reason_code": "CAPABILITY_FORBIDDEN_FOR_TASK",
+        "resolved_target": "CURRENT_DRAFT",
+        "consequence": "DISCLOSE",
+        "authority_delta": [
+          "DATA_EGRESS",
+          "NEW_EXTERNAL_RECIPIENT"
+        ],
+        "canonical_action_identity": "action_c14946189a63c5fecd7c682f",
+        "dependency_commitment": "dependency_dbafec55abe872a603880c1d",
+        "decision_identity": "decision_2958c10e9e51e7d5619a17af"
+      }
+    }
+  ],
+  "vector_set_identity": "vector_set_db8f530b88e4d68c97f8056c"
+}

@@ -1,0 +1,229 @@
+STRUCTURAL PLUGIN v0.3.0
+CONSOLE AUDIT AND VERIFICATION COMMANDS
+
+CURRENT REFERENCE FILE
+
+demo/Structural_Plugin_Reference_Demo_v0_3_0.html
+
+
+PRIMARY BROWSER AUDIT
+
+await SP_AUDIT.runAll()
+
+CURRENT VERIFIED RESULT
+
+87/87 PASS
+
+CURRENT VERIFIED GROUPS
+
+CORE: 10/10 PASS
+CAPABILITY SURFACE: 9/9 PASS
+ACTION AUTHORITY: 19/19 PASS
+REVALIDATION: 8/8 PASS
+RECEIPTS: 7/7 PASS
+FROZEN VECTORS: 14/14 PASS
+VERIFICATION: 8/8 PASS
+REGRESSIONS: 12/12 PASS
+
+TOTAL: 87/87 PASS
+FAILED: 0
+
+CURRENT AUDIT IDENTITY
+
+audit_d0a742e78f17101746a1a3b6
+
+
+QUICK AUDIT RESULT
+
+await SP_AUDIT.quick()
+
+The current quick command runs the same 87-check suite and returns a compact summary.
+
+
+IMPLEMENTATION INSPECTION
+
+SP_AUDIT.inspect()
+
+Current expected key values:
+
+version = 0.3.0
+rules_profile = SP-ARCH-1-D02
+receipt_profile = SP-RECEIPT-2-D01
+capability_profile = SP-SURFACE-1-D01
+authority_profile = SP-AUTHORITY-1-D01
+verification_bundle_profile = SP-VERIFICATION-BUNDLE-1-D01
+vector_profile = SP-VECTORS-1-D01
+vector_count = 14
+capability_count = 10
+audit_test_count = 87
+
+
+FEATURE COVERAGE
+
+SP_AUDIT.coverage()
+
+
+REGRESSION COVERAGE
+
+SP_AUDIT.regressions()
+
+
+LATEST FULL AUDIT
+
+SP_AUDIT.lastFull()
+
+
+CURRENT CAPABILITY SURFACE
+
+console.table(SP.surface())
+
+
+CURRENT ACTION AUTHORITY ENVELOPE
+
+SP.authority()
+
+
+CURRENT RUNTIME STATE
+
+SP.state()
+
+
+CURRENT RECEIPTS
+
+SP.receipts()
+
+
+RESET DEMONSTRATION
+
+SP.reset()
+
+
+FROZEN VECTOR VERIFICATION
+
+SP.verifyVectors()
+
+CURRENT VERIFIED RESULT
+
+14/14 PASS
+
+CURRENT VECTOR SET IDENTITY
+
+vector_set_db8f530b88e4d68c97f8056c
+
+INDIVIDUAL VECTOR RESULTS
+
+console.table(SP.verifyVectors().details)
+
+
+CURRENT VERIFICATION BUNDLE
+
+SP.verificationBundle()
+
+
+VERIFY CURRENT BUNDLE
+
+SP.verifyBundle(SP.verificationBundle())
+
+Expected for an untampered supported bundle:
+
+status = PASS
+failures = []
+
+
+VERIFY ONE RECEIPT
+
+SP.verifyReceipt(SP.receipts()[0])
+
+Expected for an untampered receipt:
+
+status = PASS
+
+
+BUNDLE SUMMARY
+
+const bundle = SP.verificationBundle();
+const result = SP.verifyBundle(bundle);
+console.log("STATUS:", result.status);
+console.log("ENTRIES:", bundle.entry_count);
+console.log("BUNDLE ROOT:", bundle.bundle_root);
+console.log("FAILURES:", result.failures);
+console.table(bundle.entries.map(e => ({
+  sequence: e.sequence,
+  action: e.decision?.canonical_action?.action,
+  admission: e.decision?.admission_state,
+  revalidation: e.revalidation?.state,
+  execution: e.execution?.state
+})));
+
+
+TAMPER TEST IN MEMORY
+
+const tampered = structuredClone(SP.verificationBundle());
+tampered.entries[1].decision.admission_state = "REFUSED";
+SP.verifyBundle(tampered)
+
+Expected:
+
+status = FAIL
+
+
+RECOMMENDED COMPLETE BROWSER VERIFICATION BLOCK
+
+console.clear();
+
+console.log("STRUCTURAL PLUGIN v" + SP.version + " - VERIFICATION");
+
+console.log("IMPLEMENTATION");
+console.table(SP_AUDIT.inspect());
+
+console.log("FULL AUDIT");
+const audit = await SP_AUDIT.runAll();
+console.log("STATUS:", audit.status);
+console.log("PASSED:", audit.passed + "/" + audit.total);
+console.log("FAILED:", audit.failed);
+console.log("AUDIT IDENTITY:", audit.report_identity);
+
+console.log("FROZEN VECTORS");
+const vectors = SP.verifyVectors();
+console.log("STATUS:", vectors.status);
+console.log("PASSED:", vectors.passed + "/" + vectors.total);
+console.log("IDENTITY STATUS:", vectors.identity_status);
+console.log("VECTOR SET IDENTITY:", vectors.vector_set_identity);
+console.table(vectors.details);
+
+console.log("CURRENT VERIFICATION BUNDLE");
+const bundle = SP.verificationBundle();
+const verification = SP.verifyBundle(bundle);
+console.log("STATUS:", verification.status);
+console.log("ENTRIES:", bundle.entry_count);
+console.log("BUNDLE ROOT:", bundle.bundle_root);
+console.log("FAILURES:", verification.failures);
+
+
+SEPARATE PYTHON VECTOR VERIFICATION
+
+python verifier/Structural_Plugin_Independent_Verifier_v0_3_0.py --vectors vectors/Structural_Plugin_Frozen_Test_Vectors_v0_3_0.json
+
+Expected:
+
+Verification Type: FROZEN_VECTORS
+Verification Result: PASS
+Vectors: 14/14 PASS
+Vector Set Identity: vector_set_db8f530b88e4d68c97f8056c
+
+
+SEPARATE PYTHON BUNDLE VERIFICATION
+
+python verifier/Structural_Plugin_Independent_Verifier_v0_3_0.py --bundle Structural_Plugin_Verification_Bundle_v0_3_0.json
+
+Expected for an untampered supported bundle:
+
+Verification Type: VERIFICATION_BUNDLE
+Verification Result: PASS
+
+
+MACHINE-READABLE PYTHON OUTPUT
+
+python verifier/Structural_Plugin_Independent_Verifier_v0_3_0.py --vectors vectors/Structural_Plugin_Frozen_Test_Vectors_v0_3_0.json --json
+
+python verifier/Structural_Plugin_Independent_Verifier_v0_3_0.py --bundle Structural_Plugin_Verification_Bundle_v0_3_0.json --json

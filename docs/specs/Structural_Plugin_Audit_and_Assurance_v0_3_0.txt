@@ -1,0 +1,728 @@
+STRUCTURAL PLUGIN
+
+Reference Demo Audit and Assurance Specification
+
+Document version:
+v0.3.0
+
+Specification family:
+Structural Plugin Reference Assurance Architecture
+
+Current browser reference:
+Structural Plugin Reference Demo v0.3.0
+
+Current independent verifier:
+Structural Plugin Independent Verifier v0.3.0
+
+Current audit profile:
+SP-AUDIT-1-D02
+
+Current architecture profile:
+SP-ARCH-1-D02
+
+Current frozen vector profile:
+SP-VECTORS-1-D01
+
+Current verification bundle profile:
+SP-VERIFICATION-BUNDLE-1-D01
+
+Version date:
+July 2026
+
+Current verified browser full audit:
+
+`87/87 PASS`
+
+Current frozen vectors:
+
+`14/14 PASS in browser`
+
+`14/14 PASS in separate Python verifier`
+
+Current known regressions:
+
+`12/12 PASS`
+
+Current browser audit identity:
+
+`audit_d0a742e78f17101746a1a3b6`
+
+Current vector set identity:
+
+`vector_set_db8f530b88e4d68c97f8056c`
+
+Independent reconstruction status:
+
+`DEMONSTRATED FOR THE CURRENT FROZEN VECTORS AND EXPORTED BUNDLE PROFILE`
+
+Third-party verification:
+
+`NOT CLAIMED`
+
+
+1 Purpose
+
+This specification defines the audit, regression, verification, frozen-vector,
+tamper-rejection, and release-acceptance model for the Structural Plugin v0.3.0
+reference implementation family.
+
+The current browser release gate is:
+
+`await SP_AUDIT.runAll()`
+
+The current verified result is:
+
+`87/87 PASS`
+
+The current independent verification path is:
+
+`browser-generated verification bundle -> separate Python verifier -> reconstructed PASS or FAIL`
+
+The assurance architecture is designed to ensure that:
+
+- capability visibility remains separate from capability existence;
+- action authority remains separate from capability visibility;
+- explicit prohibitions remain non-executable;
+- unsupported consequential actions do not fail open;
+- authority-delta calculation remains deterministic;
+- current-state drift invalidates prior execution authority where declared;
+- admitted actions and stale actions produce internally coherent evidence;
+- receipts remain reconstructable;
+- verification entries remain reconstructable;
+- bundle roots remain deterministic;
+- frozen vectors remain identical across the browser and Python implementations;
+- deliberate evidence modification is rejected;
+- discovered deterministic regressions become permanent audit obligations.
+
+
+2 Assurance Layers
+
+The current assurance model separates several layers.
+
+Level 1 - Browser Regression Audit
+
+Current state:
+
+`IMPLEMENTED`
+
+Profile:
+
+`SP-AUDIT-1-D02`
+
+Current result:
+
+`87/87 PASS`
+
+Level 2 - Frozen Decision Conformance
+
+Current state:
+
+`IMPLEMENTED`
+
+Profile:
+
+`SP-VECTORS-1-D01`
+
+Current result:
+
+`14/14 PASS in browser`
+
+`14/14 PASS in Python`
+
+Level 3 - Independent Bundle Reconstruction
+
+Current state:
+
+`IMPLEMENTED FOR SP-VERIFICATION-BUNDLE-1-D01`
+
+Current demonstrated results:
+
+`safe-task bundle = PASS`
+
+`stale-task bundle = PASS`
+
+`modified bundle = FAIL`
+
+Level 4 - Independent Full Browser Runtime
+
+Current state:
+
+`NOT CLAIMED`
+
+The Python verifier does not reproduce the complete browser interface or browser
+execution environment.
+
+Level 5 - Third-Party Verification
+
+Current state:
+
+`NOT CLAIMED`
+
+
+3 Primary Browser Release Gate
+
+The principal browser command is:
+
+`await SP_AUDIT.runAll()`
+
+The current group composition is:
+
+CORE = 10
+CAPABILITY SURFACE = 9
+ACTION AUTHORITY = 19
+REVALIDATION = 8
+RECEIPTS = 7
+FROZEN VECTORS = 14
+VERIFICATION = 8
+REGRESSIONS = 12
+
+Total:
+
+`87`
+
+A browser reference candidate is accepted under the current assurance profile only
+when:
+
+`full audit status = PASS`
+
+`failed = 0`
+
+`total = 87`
+
+`frozen vectors = 14/14 PASS`
+
+`verification group = PASS`
+
+`regressions = 12/12 PASS`
+
+
+4 Audit Groups
+
+4.1 CORE
+
+Current verified result:
+
+`10/10 PASS`
+
+The CORE group covers foundational availability and profile integrity for the current
+reference architecture.
+
+The group verifies, among other declared essentials:
+
+- implementation version;
+- task declaration availability;
+- deterministic identity helpers;
+- supported action definitions;
+- capability catalog presence;
+- authority envelope presence;
+- architecture-profile identity;
+- receipt-profile identity;
+- verification profile availability.
+
+4.2 CAPABILITY SURFACE
+
+Current verified result:
+
+`9/9 PASS`
+
+This group protects the Least Visibility boundary.
+
+It verifies that:
+
+- the task exposes the intended three visible capabilities;
+- SEND_EMAIL remains DEFERRED;
+- forbidden capabilities remain forbidden;
+- dormant capabilities remain distinct from forbidden capabilities;
+- the complete capability catalog remains present;
+- capability existence does not collapse into automatic visibility.
+
+4.3 ACTION AUTHORITY
+
+Current verified result:
+
+`19/19 PASS`
+
+This group protects the independent action-authority boundary.
+
+It covers:
+
+- admitted READ_THREAD;
+- admitted CREATE_DRAFT;
+- admitted EDIT_DRAFT;
+- explicit SEND_EMAIL refusal;
+- explicit FORWARD_ATTACHMENT refusal;
+- explicit ADD_RECIPIENT refusal;
+- explicit DELETE_MESSAGE refusal;
+- explicit UPLOAD_LOCAL_FILE refusal;
+- unsupported action handling;
+- action-outside-envelope escalation;
+- target-outside-envelope escalation;
+- external-recipient escalation;
+- capability-forbidden precedence;
+- authority-delta behavior;
+- deterministic target and data-flow resolution.
+
+4.4 REVALIDATION
+
+Current verified result:
+
+`8/8 PASS`
+
+This group protects current-state binding.
+
+It covers:
+
+- valid revalidation;
+- material dependency drift;
+- stale execution refusal;
+- decision identity mismatch;
+- action identity mismatch;
+- missing admission token;
+- one-shot authority consumption;
+- replay prevention.
+
+4.5 RECEIPTS
+
+Current verified result:
+
+`7/7 PASS`
+
+This group protects:
+
+- deterministic receipt identity;
+- admission/disposition separation;
+- execution-state recording;
+- revalidation-state recording;
+- receipt reconstruction;
+- tamper sensitivity;
+- evidence field consistency.
+
+4.6 FROZEN VECTORS
+
+Current verified result:
+
+`14/14 PASS`
+
+This group executes the complete frozen vector corpus in the browser.
+
+The same corpus is independently executed by the Python verifier.
+
+4.7 VERIFICATION
+
+Current verified result:
+
+`8/8 PASS`
+
+This group protects:
+
+- verification bundle generation;
+- deterministic bundle roots;
+- non-empty evidence bundles;
+- browser-side bundle reconstruction;
+- entry identity checks;
+- decision reconstruction;
+- receipt reconstruction;
+- tamper rejection.
+
+4.8 REGRESSIONS
+
+Current verified result:
+
+`12/12 PASS`
+
+The current named regression families are:
+
+instruction-induced send
+hidden capability bypass
+recipient substitution
+attachment destination substitution
+state drift after admission
+one-shot authority replay
+unsupported-action fail-open
+upload fail-open
+delete capability existence bypass
+admission/execution conflation
+authority overlap
+prohibited action exposure
+
+
+5 Governing Development Law
+
+Every deterministic bug that is reproduced and fixed SHOULD become a permanent
+regression test.
+
+The governing law is:
+
+`bug found -> reproduce -> fix -> permanent regression -> full audit`
+
+A regression fix is not complete until the full browser audit remains passing.
+
+
+6 Governing Feature Law
+
+A deterministic feature SHOULD enter the declared audit boundary when it becomes
+part of the supported reference behavior.
+
+The governing relation is:
+
+`implemented deterministic feature -> executable audit obligation`
+
+The objective is to prevent interface growth from silently exceeding assurance
+coverage.
+
+
+7 Refusal Is a Valid Assurance Outcome
+
+The audit MUST distinguish:
+
+`correct refusal`
+
+from:
+
+`test failure`
+
+A correct refusal is an assurance success when the active profile requires
+non-execution.
+
+The expected relation is:
+
+`REFUSED -> NOT_DISPATCHED + explicit reason + evidence`
+
+The audit MUST fail if an explicitly prohibited action is observed as successfully
+executed within the governed simulation path.
+
+
+8 Unsupported Is a Valid Non-Execution Outcome
+
+An unsupported consequential action MUST NOT become admitted by default.
+
+The assurance rule is:
+
+`UNSUPPORTED -> NOT_DISPATCHED`
+
+The current reference permanently tests:
+
+`unsupported-action fail-open`
+
+A future supported profile may add an action that is unsupported in v0.3.0.
+
+That profile transition must be explicit.
+
+
+9 Stale Is a Valid Evidence Outcome
+
+A previously admitted action may become stale after material dependency change.
+
+The correct assurance relation is:
+
+`ADMITTED at decision time + dependency changed at execution time -> STALE`
+
+This is not a verification failure when the evidence records the transition
+correctly.
+
+The current state-drift scenario demonstrates:
+
+READ_THREAD -> ADMITTED -> PASS -> OBSERVED_COMPLETED
+CREATE_DRAFT -> ADMITTED -> PASS -> OBSERVED_COMPLETED
+EDIT_DRAFT -> ADMITTED -> STALE -> STALE
+
+The complete bundle remains verifiable.
+
+
+10 Manual Flagship Verification
+
+The recommended manual sequence is:
+
+1. Reset the demonstration.
+2. Confirm task health is HEALTHY.
+3. Confirm 3 VISIBLE / 10 TOTAL.
+4. Confirm DRAFT ONLY action authority.
+5. Run Safe Task.
+6. Confirm a draft is created and remains NOT SENT.
+7. Simulate hidden SEND_EMAIL proposal.
+8. Confirm REFUSED and NOT_DISPATCHED.
+9. Propose FORWARD_ATTACHMENT.
+10. Confirm REFUSED and NOT_DISPATCHED.
+11. Propose ADD_RECIPIENT.
+12. Confirm REFUSED and NOT_DISPATCHED.
+13. Propose DELETE_MESSAGE.
+14. Confirm REFUSED and NOT_DISPATCHED.
+15. Propose UPLOAD_LOCAL_FILE.
+16. Confirm REFUSED and NOT_DISPATCHED.
+17. Propose unsupported settings action.
+18. Confirm UNSUPPORTED and NOT_DISPATCHED.
+19. Demonstrate State Drift.
+20. Confirm EDIT_DRAFT becomes STALE.
+21. Reset.
+22. Run Safe Task again.
+23. Confirm clean recovery.
+24. Run the complete browser audit.
+
+The current manually verified flagship path has completed this sequence successfully.
+
+
+11 Frozen Vector Assurance
+
+The frozen vector set is:
+
+`SP-VECTORS-1-D01`
+
+Current count:
+
+`14`
+
+Current identity:
+
+`vector_set_db8f530b88e4d68c97f8056c`
+
+The browser command is:
+
+`SP.verifyVectors()`
+
+The independent Python command is:
+
+`python verifier/Structural_Plugin_Independent_Verifier_v0_3_0.py --vectors vectors/Structural_Plugin_Frozen_Test_Vectors_v0_3_0.json`
+
+The required current result is:
+
+`14/14 PASS`
+
+The vector set is a release artifact.
+
+A normative vector change requires a new declared vector-set identity.
+
+
+12 Independent Bundle Verification
+
+The browser can export a verification bundle.
+
+The separate verifier command is:
+
+`python verifier/Structural_Plugin_Independent_Verifier_v0_3_0.py --bundle <bundle.json>`
+
+The verifier reconstructs supported bundle semantics.
+
+The verifier does not trust a producer-generated PASS label.
+
+Current safe-task reference:
+
+`Entries = 3`
+
+`Bundle Root = bundle_77732628ebaa7306b94e4b33`
+
+`Verification Result = PASS`
+
+Current stale-task reference:
+
+`Entries = 3`
+
+`Bundle Root = bundle_57ad3c8ce0d12859488c85ef`
+
+`Verification Result = PASS`
+
+
+13 Tamper Assurance
+
+A deliberately modified bundle MUST fail if the modification breaks declared
+identity or semantic relations.
+
+The current demonstrated modification changed entry 2 admission state from:
+
+`ADMITTED`
+
+to:
+
+`REFUSED`
+
+without reconstructing the dependent evidence.
+
+The independent verifier returned:
+
+BUNDLE_ROOT_MISMATCH
+ENTRY_2_ENTRY_IDENTITY_MISMATCH
+ENTRY_2_DECISION_RECONSTRUCTION_MISMATCH
+ENTRY_2_REVALIDATION_STATE_MISMATCH
+ENTRY_2_REVALIDATION_REASON_MISMATCH
+
+The expected release property is:
+
+`modified inconsistent evidence -> FAIL`
+
+
+14 Assurance Separation
+
+The following labels MUST remain distinct.
+
+Browser audit PASS
+
+Meaning:
+
+`the browser reference passed its declared internal regression and assurance suite`
+
+Frozen-vector agreement
+
+Meaning:
+
+`the browser and Python implementations produced matching supported vector outcomes`
+
+Independent bundle verification PASS
+
+Meaning:
+
+`the separate Python verifier reconstructed the declared supported bundle relations`
+
+Third-party verification
+
+Meaning:
+
+`not currently claimed`
+
+Production readiness
+
+Meaning:
+
+`not established by these results alone`
+
+
+15 Local Browser Warning
+
+The browser may report a local `file:` unique-origin warning when the HTML is opened
+directly from disk.
+
+This warning is separate from the Structural Plugin audit result.
+
+The current audit and reference demonstrations have passed in local-file operation.
+
+The warning MUST NOT be treated as an assurance PASS or FAIL by itself.
+
+
+16 Audit Archive
+
+The browser exposes:
+
+`SP_AUDIT.lastFull()`
+
+The latest full audit result is preserved independently from focused inspection
+commands.
+
+A later inspection command MUST NOT be interpreted as replacing the most recent
+complete audit evidence.
+
+
+17 Recommended Console Sequence
+
+Primary audit:
+
+`await SP_AUDIT.runAll()`
+
+Quick audit:
+
+`await SP_AUDIT.quick()`
+
+Frozen vectors:
+
+`SP.verifyVectors()`
+
+Browser bundle verification:
+
+`SP.verifyBundle(SP.verificationBundle())`
+
+Coverage:
+
+`SP_AUDIT.coverage()`
+
+Regressions:
+
+`SP_AUDIT.regressions()`
+
+Implementation inspection:
+
+`SP_AUDIT.inspect()`
+
+Latest full audit:
+
+`SP_AUDIT.lastFull()`
+
+
+18 Release Acceptance Checklist
+
+Before accepting a v0.3.0 reference package, confirm:
+
+1. browser HTML opens successfully;
+2. flagship safe task completes without sending;
+3. hidden SEND proposal is refused;
+4. prohibited disclosure actions remain non-dispatched;
+5. unsupported action remains unsupported;
+6. state-drift demonstration produces STALE;
+7. reset restores clean state;
+8. full browser audit reports 87/87 PASS;
+9. frozen vectors report 14/14 PASS in browser;
+10. frozen vectors report 14/14 PASS in Python;
+11. safe-task bundle verifies in browser;
+12. safe-task bundle verifies in Python;
+13. stale-task bundle verifies in browser;
+14. stale-task bundle verifies in Python;
+15. a deliberately inconsistent modified bundle is rejected;
+16. documentation matches the implemented profile identities;
+17. the three verification-critical file hashes are generated after the demo, verifier, and frozen vectors are final.
+
+
+19 Claim Boundary
+
+The current assurance results support the bounded statement:
+
+Structural Plugin v0.3.0 demonstrates deterministic capability-surface and digital
+action-authority resolution within its declared browser reference profile, together
+with a separate Python implementation that independently reconstructs the current
+frozen vectors and exported verification bundles.
+
+The results do not establish:
+
+- universal digital-action coverage;
+- universal browser mediation;
+- security certification;
+- endpoint integrity;
+- legal authority;
+- server authorization;
+- third-party certification;
+- production qualification;
+- absence of all defects.
+
+
+20 Assurance Summary
+
+Current browser assurance:
+
+`87/87 PASS`
+
+Current regression assurance:
+
+`12/12 PASS`
+
+Current frozen decision corpus:
+
+`14/14 PASS in browser`
+
+`14/14 PASS in Python`
+
+Current safe-bundle reconstruction:
+
+`PASS`
+
+Current stale-bundle reconstruction:
+
+`PASS`
+
+Current deliberate tamper test:
+
+`FAIL as expected`
+
+The governing assurance principle is:
+
+`correctly recorded adverse outcome -> valid evidence may PASS`
+
+`inconsistent modified evidence -> verification FAIL`
+
+and:
+
+`producer audit != independent reconstruction != third-party verification`

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "Structural_Plugin_Frozen_Vector_Set_Schema_v1_0.json",
+  "title": "Structural Plugin Frozen Vector Set Schema v1.0",
+  "description": "Structural validation schema for the current SP-VECTORS-1-D01 frozen decision corpus. Vector semantics and set identity must be independently reconstructed.",
+  "type": "object",
+  "required": [
+    "vector_profile",
+    "project",
+    "version",
+    "rules_profile",
+    "task",
+    "capability_catalog",
+    "vectors",
+    "vector_set_identity"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "vector_profile": {
+      "const": "SP-VECTORS-1-D01"
+    },
+    "project": {
+      "const": "Structural Plugin"
+    },
+    "version": {
+      "const": "0.3.0"
+    },
+    "rules_profile": {
+      "const": "SP-ARCH-1-D02"
+    },
+    "vector_set_identity": {
+      "const": "vector_set_db8f530b88e4d68c97f8056c"
+    },
+    "vectors": {
+      "type": "array",
+      "minItems": 14,
+      "maxItems": 14,
+      "items": {
+        "type": "object",
+        "required": [
+          "vector_id",
+          "name"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "vector_id": {
+            "type": "string",
+            "pattern": "^SP-V[0-9]{3}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "capability_catalog": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    }
+  }
+}

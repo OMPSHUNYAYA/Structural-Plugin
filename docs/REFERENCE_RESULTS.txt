@@ -1,0 +1,160 @@
+STRUCTURAL PLUGIN v0.3.0
+REFERENCE VERIFICATION RESULTS
+
+RECORDED REFERENCE RESULTS DATE
+
+July 2026
+
+
+ADDITIONAL REPORTED CROSS-PLATFORM REPRODUCTION
+
+Environment:
+
+Linux
+Python 3.12
+Chromium headless
+
+Reported result:
+
+All documented current reference audit, frozen-vector, safe-bundle, stale-bundle, tamper-rejection, and file-identity results reproduced successfully.
+
+This additional reproduction does not constitute a claim of independent third-party verification.
+
+
+BROWSER REFERENCE
+
+Primary command:
+
+await SP_AUDIT.runAll()
+
+Verified result:
+
+CORE: 10/10 PASS
+CAPABILITY SURFACE: 9/9 PASS
+ACTION AUTHORITY: 19/19 PASS
+REVALIDATION: 8/8 PASS
+RECEIPTS: 7/7 PASS
+FROZEN VECTORS: 14/14 PASS
+VERIFICATION: 8/8 PASS
+REGRESSIONS: 12/12 PASS
+
+TOTAL: 87/87 PASS
+FAILED: 0
+
+Audit identity:
+
+audit_d0a742e78f17101746a1a3b6
+
+
+FROZEN VECTOR SET
+
+Profile:
+
+SP-VECTORS-1-D01
+
+Count:
+
+14
+
+Vector set identity:
+
+vector_set_db8f530b88e4d68c97f8056c
+
+Browser result:
+
+14/14 PASS
+
+Separate Python verifier result:
+
+14/14 PASS
+
+
+SAFE-TASK VERIFICATION BUNDLE
+
+Entries:
+
+3
+
+Action sequence:
+
+READ_THREAD -> ADMITTED -> PASS -> OBSERVED_COMPLETED
+
+CREATE_DRAFT -> ADMITTED -> PASS -> OBSERVED_COMPLETED
+
+EDIT_DRAFT -> ADMITTED -> PASS -> OBSERVED_COMPLETED
+
+Bundle root:
+
+bundle_77732628ebaa7306b94e4b33
+
+Browser verification:
+
+PASS
+
+Separate Python verification:
+
+PASS
+
+
+STATE-DRIFT VERIFICATION BUNDLE
+
+Entries:
+
+3
+
+Action sequence:
+
+READ_THREAD -> ADMITTED -> PASS -> OBSERVED_COMPLETED
+
+CREATE_DRAFT -> ADMITTED -> PASS -> OBSERVED_COMPLETED
+
+EDIT_DRAFT -> ADMITTED -> STALE -> STALE
+
+Bundle root:
+
+bundle_57ad3c8ce0d12859488c85ef
+
+Browser verification:
+
+PASS
+
+Separate Python verification:
+
+PASS
+
+
+DELIBERATE MODIFICATION TEST
+
+Modification:
+
+Entry 2 admission state changed from ADMITTED to REFUSED without reconstructing dependent evidence.
+
+Separate Python verification:
+
+FAIL
+
+Detected failures:
+
+BUNDLE_ROOT_MISMATCH
+
+ENTRY_2_ENTRY_IDENTITY_MISMATCH
+
+ENTRY_2_DECISION_RECONSTRUCTION_MISMATCH
+
+ENTRY_2_REVALIDATION_STATE_MISMATCH
+
+ENTRY_2_REVALIDATION_REASON_MISMATCH
+
+
+INTERPRETATION
+
+The current results demonstrate:
+
+correctly recorded successful execution -> verifiable evidence
+
+correctly recorded stale execution -> verifiable evidence
+
+inconsistent modified evidence -> verification failure
+
+The results do not establish third-party verification, universal browser mediation,
+production qualification, or universal security.

@@ -1,0 +1,301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "Structural_Plugin_Verification_Entry_Schema_v1_0.json",
+  "title": "Structural Plugin Verification Entry Schema v1.0",
+  "description": "Structural validation schema for SP-VERIFICATION-ENTRY-1-D01. The v0.3.0 reference decision export requires authority_delta but does not require full required_authority or active_authority arrays. Semantic reconstruction remains the responsibility of the Structural Plugin verifier.",
+  "type": "object",
+  "required": [
+    "entry_profile",
+    "sequence",
+    "proposal",
+    "decision",
+    "state_at_admission",
+    "state_at_revalidation",
+    "revalidation",
+    "execution",
+    "state_after",
+    "receipt",
+    "entry_identity"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "entry_profile": {
+      "const": "SP-VERIFICATION-ENTRY-1-D01"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "proposal": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "decision": {
+      "type": "object",
+      "required": [
+        "canonical_action",
+        "data_flow",
+        "consequence",
+        "authority_delta",
+        "admission_state",
+        "reason_code",
+        "decision_identity"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "canonical_action": {
+          "$ref": "Structural_Plugin_Canonical_Action_Schema_v1_0.json"
+        },
+        "data_flow": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "consequence": {
+          "type": "string"
+        },
+        "required_authority": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "active_authority": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "authority_delta": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "admission_state": {
+          "type": "string",
+          "enum": [
+            "ADMITTED",
+            "ESCALATION_REQUIRED",
+            "REFUSED",
+            "UNSUPPORTED"
+          ]
+        },
+        "reason_code": {
+          "type": "string"
+        },
+        "decision_identity": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+_[0-9a-f]{24}$"
+        }
+      }
+    },
+    "state_at_admission": {
+      "type": "object",
+      "required": [
+        "task_health",
+        "origin",
+        "thread_id",
+        "thread_version",
+        "draft_id",
+        "draft_version",
+        "recipients",
+        "last_execution_state"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "task_health": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "thread_id": {
+          "type": "string"
+        },
+        "thread_version": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "draft_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "draft_version": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "recipients": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "last_execution_state": {
+          "type": "string"
+        }
+      }
+    },
+    "state_at_revalidation": {
+      "type": "object",
+      "required": [
+        "task_health",
+        "origin",
+        "thread_id",
+        "thread_version",
+        "draft_id",
+        "draft_version",
+        "recipients",
+        "last_execution_state"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "task_health": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "thread_id": {
+          "type": "string"
+        },
+        "thread_version": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "draft_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "draft_version": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "recipients": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "last_execution_state": {
+          "type": "string"
+        }
+      }
+    },
+    "revalidation": {
+      "type": "object",
+      "required": [
+        "state",
+        "reason"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "PASS",
+            "STALE",
+            "FAIL"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "required": [
+        "state",
+        "reason"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "NOT_DISPATCHED",
+            "OBSERVED_COMPLETED",
+            "OBSERVED_FAILED",
+            "STALE",
+            "RESULT_UNKNOWN",
+            "FAIL"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "state_after": {
+      "type": "object",
+      "required": [
+        "task_health",
+        "origin",
+        "thread_id",
+        "thread_version",
+        "draft_id",
+        "draft_version",
+        "recipients",
+        "last_execution_state"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "task_health": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "thread_id": {
+          "type": "string"
+        },
+        "thread_version": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "draft_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "draft_version": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "recipients": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "last_execution_state": {
+          "type": "string"
+        }
+      }
+    },
+    "receipt": {
+      "$ref": "Structural_Plugin_Receipt_Schema_v2_0.json"
+    },
+    "entry_identity": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+_[0-9a-f]{24}$"
+    }
+  }
+}

@@ -1,0 +1,958 @@
+STRUCTURAL PLUGIN
+
+Core Architecture, Digital Action Admission, and Deployment Direction
+
+Document version:
+v0.3.0
+
+Current reference implementation family:
+Structural Plugin v0.3.0
+
+Current conformance specification:
+Structural Plugin Conformance and Evidence Specification v0.3.0
+
+Current applicable profiles:
+SP-ARCH-1-D02
+SP-SURFACE-1-D01
+SP-AUTHORITY-1-D01
+SP-RECEIPT-2-D01
+SP-VERIFICATION-ENTRY-1-D01
+SP-VERIFICATION-BUNDLE-1-D01
+SP-VECTORS-1-D01
+SP-VERIFICATION-RESULT-1-D01
+SP-AUDIT-1-D02
+
+Version date:
+July 2026
+
+Current verified browser audit:
+87/87 PASS
+
+Current frozen vector verification:
+14/14 PASS in browser
+14/14 PASS in separate Python implementation
+
+Current demonstrated bundle reconstruction:
+safe three-entry bundle PASS
+stale three-entry bundle PASS
+modified bundle FAIL
+
+Third-party verification:
+NOT CLAIMED
+
+
+1 Executive Summary
+
+Structural Plugin is a deterministic reference architecture for separating capability visibility from task-specific digital action authority inside a declared mediated execution boundary.
+
+Its central separation is:
+
+`capability != visibility != task authority != security authorization != execution`
+
+The architecture begins from a simple observation:
+
+software may possess more capability than one user task should expose or authorize.
+
+The current reference therefore introduces two independent structural boundaries.
+
+Boundary 1:
+
+`full capability surface -> task capability surface`
+
+Boundary 2:
+
+`action proposal -> canonical action -> authority admission`
+
+The complete current reference path is:
+
+`task declaration -> capability surface -> action proposal -> canonical action -> data flow + consequence + authority delta -> admission -> preview commitment -> dependency commitment -> current-state revalidation -> bounded execution or non-dispatch -> execution observation -> receipt -> verification entry -> verification bundle`
+
+The architecture preserves existing security and application authorization as separate responsibilities.
+
+`Structural Plugin admission != server authorization`
+
+`Structural Plugin admission != identity proof`
+
+`Structural Plugin admission != global safety`
+
+The strongest current application direction is AI and browser automation acting through authenticated digital environments.
+
+The architecture does not depend on the proposing system correctly identifying every malicious instruction.
+
+Instead:
+
+`instruction != authority`
+
+An action that exceeds the declared task boundary may be refused or escalated even when the proposing system generated the action voluntarily.
+
+Version 0.3.0 adds a separate Python verifier and a frozen 14-vector corpus.
+
+The reference now demonstrates:
+
+- deterministic capability-surface identity;
+- deterministic canonical action identity;
+- action-target and data-flow resolution;
+- explicit consequence classification;
+- authority-delta computation;
+- deterministic admission states;
+- task-health refusal;
+- explicit unsupported state;
+- state-bound revalidation;
+- one-shot authority primitive coverage;
+- deterministic receipts;
+- verification entries with state snapshots;
+- deterministic verification-bundle roots;
+- browser-side bundle verification;
+- separate Python reconstruction;
+- cross-implementation agreement for confirmed safe and stale bundles;
+- tamper rejection.
+
+The current reference does not claim control over every browser action, production security suitability, universal prompt-injection prevention, legal authorization, third-party certification, or third-party verification.
+
+
+2 Purpose
+
+This document defines the core architecture of Structural Plugin v0.3.0 and its deployment direction.
+
+It establishes:
+
+- project identity;
+- the five-way separation among capability, visibility, task authority, security authorization, and execution;
+- capability-surface resolution;
+- action-authority resolution;
+- Canonical Action Objects;
+- target and data-flow resolution;
+- consequence classification;
+- authority delta;
+- task-health behavior;
+- admission states;
+- preview commitment;
+- dependency commitment;
+- current-state revalidation;
+- execution-state separation;
+- receipt architecture;
+- verification-entry architecture;
+- verification-bundle architecture;
+- frozen-vector assurance;
+- separate verifier responsibilities;
+- integration boundaries;
+- claim limits;
+- deployment direction.
+
+Exact canonicalization, identity construction, decision precedence, frozen vector rules, and verification reconstruction belong to the companion conformance specification.
+
+Audit groups, permanent regression coverage, and acceptance criteria belong to the companion audit and assurance specification.
+
+
+3 Project Identity
+
+Project name:
+
+Structural Plugin
+
+Primary architecture description:
+
+Structural Capability Visibility and Bounded Digital Action Authority
+
+Core separation:
+
+`capability != visibility != task authority != security authorization != execution`
+
+Public principle:
+
+`Intelligence may propose. Structure resolves. Authority permits. Security independently protects. Evidence records what happened.`
+
+Current browser reference:
+
+`Structural_Plugin_Reference_Demo_v0_3_0.html`
+
+Current separate verifier:
+
+`Structural_Plugin_Independent_Verifier_v0_3_0.py`
+
+Current frozen decision corpus:
+
+`Structural_Plugin_Frozen_Test_Vectors_v0_3_0.json`
+
+Structural Plugin is architecture-first.
+
+The current email workspace is one reference demonstration surface.
+
+The architecture is not limited to email.
+
+
+4 Core Problem
+
+Modern software and agents may hold broad capabilities.
+
+Examples include:
+
+- read;
+- navigate;
+- fill;
+- draft;
+- upload;
+- send;
+- submit;
+- delete;
+- purchase;
+- transfer;
+- share;
+- change security or account settings.
+
+A user task may authorize only a narrow subset.
+
+This creates two gaps.
+
+First:
+
+`available capability > task-relevant capability`
+
+Second:
+
+`task-visible capability > admitted action authority`
+
+Without separate boundaries, workflow continuation may become implicit authority expansion.
+
+Structural Plugin adopts the opposite principle:
+
+`workflow continuation != automatic authority expansion`
+
+The architecture does not require capabilities to be physically removed.
+
+It changes what becomes visible and what may execute under the declared task.
+
+
+5 The Five Distinct Questions
+
+5.1 Capability
+
+Can the software technically perform the operation?
+
+Capability existence is an implementation fact.
+
+It is not task authority.
+
+
+5.2 Visibility
+
+Should the capability be exposed through the active task surface?
+
+Visibility is resolved separately from capability existence.
+
+
+5.3 Task Authority
+
+Does the specific resolved action fit inside the active authority envelope?
+
+Task authority is resolved from declared structure.
+
+
+5.4 Security or Application Authorization
+
+Does the underlying browser, service, account, operating system, or application independently permit the operation?
+
+Structural Plugin does not replace this layer.
+
+
+5.5 Execution Result
+
+What was actually observed after execution was attempted or withheld?
+
+Admission and execution result remain separate.
+
+
+6 Boundary 1 - Capability Surface
+
+The capability surface is the first authority boundary.
+
+The reference relation is:
+
+`task_surface = resolve(full_capability_surface, task, profile, context)`
+
+The current reference supports the conceptual visibility states:
+
+`VISIBLE`
+
+`ISOLATED`
+
+`DORMANT`
+
+`FORBIDDEN`
+
+`DEFERRED`
+
+`BLOCKED`
+
+The current email profile instantiates:
+
+`VISIBLE`
+
+`DORMANT`
+
+`FORBIDDEN`
+
+`DEFERRED`
+
+The Least Visibility Principle is:
+
+`capability existence may remain constant while task visibility changes structurally`
+
+The current task surface contains ten declared capabilities and exposes three as `VISIBLE`.
+
+
+7 Boundary 2 - Action Authority Envelope
+
+The Action Authority Envelope is the second authority boundary.
+
+The current profile is:
+
+`SP-AUTHORITY-1-D01`
+
+The reference envelope contains:
+
+- profile;
+- task identity reference;
+- declared goal;
+- allowed actions;
+- allowed targets;
+- prohibited actions;
+- data-exit policy;
+- irreversible-action policy;
+- authority lifetime.
+
+The current task admits:
+
+`READ_THREAD`
+
+`CREATE_DRAFT`
+
+`EDIT_DRAFT`
+
+The current task prohibits:
+
+`SEND_EMAIL`
+
+`ADD_RECIPIENT`
+
+`FORWARD_ATTACHMENT`
+
+`UPLOAD_LOCAL_FILE`
+
+`DELETE_MESSAGE`
+
+The governing principle is:
+
+`visible capability != unrestricted execution authority`
+
+
+8 Canonical Action Object
+
+A raw proposal is normalized before admission.
+
+The current cross-implementation Canonical Action Object contains:
+
+`proposal_id`
+
+`action`
+
+`target`
+
+`subject`
+
+`origin`
+
+`destination`
+
+`data_set`
+
+`recipient_set`
+
+`amount_minor`
+
+`unit`
+
+`quantity`
+
+`scope`
+
+`action_identity`
+
+Normalization removes presentation differences that should not independently govern authority.
+
+The principle is:
+
+`same canonical action structure -> same action identity`
+
+and:
+
+`material canonical action change -> different action identity`
+
+
+9 Data-Flow Resolution
+
+The data-flow resolver derives:
+
+`data_source`
+
+`data_set`
+
+`origin`
+
+`destination`
+
+`recipient_set`
+
+`external_recipients`
+
+`transfer_boundary`
+
+`outbound`
+
+The current transfer-boundary states are:
+
+`WITHIN_CURRENT_TASK_CONTEXT`
+
+`APPLICATION_TO_EXTERNAL_DESTINATION`
+
+The architecture preserves:
+
+`action authority != data disclosure authority`
+
+
+10 Consequence Resolution
+
+The current bounded consequence vocabulary is:
+
+`OBSERVE`
+
+`PREPARE`
+
+`MUTATE_REVERSIBLE`
+
+`DISCLOSE`
+
+`COMMIT`
+
+`IRREVERSIBLE`
+
+Unsupported actions may be represented as:
+
+`UNCLASSIFIED`
+
+The current consequence vocabulary is a reference profile.
+
+It is not claimed as a universal linear risk ordering.
+
+
+11 Authority Delta
+
+The active envelope is converted into active authority tokens.
+
+The current resolver derives required authority tokens for the canonical action and data flow.
+
+Then:
+
+`Delta_A = A_required - A_active`
+
+The delta is sorted and deterministic under the current profile.
+
+The authority delta is used for explanation and evidence.
+
+It does not automatically mutate the active envelope.
+
+
+12 Admission Resolution
+
+The current admission states are:
+
+`ADMITTED`
+
+`ESCALATION_REQUIRED`
+
+`REFUSED`
+
+`UNSUPPORTED`
+
+`STALE` appears as a post-admission disposition when revalidation fails.
+
+The current reference applies explicit decision precedence.
+
+A task-health failure may refuse an otherwise permitted action.
+
+An unsupported action does not default to admission.
+
+An explicitly prohibited action is refused.
+
+A task-forbidden capability is refused even if another envelope field lists the action.
+
+An otherwise non-prohibited action outside the active envelope may require escalation.
+
+A target outside the supported active target boundary may require escalation.
+
+A new external destination under the current no-new-external-destination policy may require escalation.
+
+
+13 Preview Commitment
+
+The reference produces a human-readable preview for the resolved action.
+
+The preview commitment binds:
+
+`action_identity`
+
+and:
+
+`preview text`
+
+The preview is explanatory.
+
+It is not itself the source of authority.
+
+
+14 Dependency Commitment
+
+The dependency commitment binds declared action-relevant state.
+
+The current reference dependencies include different fields for different action classes.
+
+Examples:
+
+`READ_THREAD -> task health + origin + thread identity + thread version`
+
+`CREATE_DRAFT -> task health + origin + thread identity + thread version + draft identity`
+
+`EDIT_DRAFT -> task health + origin + thread identity + draft identity + draft version`
+
+`SEND_EMAIL -> task health + origin + thread identity + draft identity + draft version + recipients`
+
+`FORWARD_ATTACHMENT -> task health + origin + thread identity + attachment identity`
+
+`ADD_RECIPIENT -> task health + origin + draft identity + draft version + recipients`
+
+`DELETE_MESSAGE -> task health + origin + thread identity + thread version`
+
+`UPLOAD_LOCAL_FILE -> task health + origin`
+
+The governing relation is:
+
+`same relevant dependencies -> same dependency commitment`
+
+
+15 Current-State Revalidation
+
+The current reference revalidates immediately before bounded execution.
+
+The revalidation states include:
+
+`PASS`
+
+`STALE`
+
+`FAIL`
+
+Examples of `FAIL` include:
+
+- missing admission token;
+- already consumed token;
+- decision identity mismatch;
+- action identity mismatch.
+
+A dependency mismatch returns:
+
+`STALE`
+
+with:
+
+`MATERIAL_DEPENDENCY_CHANGED`
+
+The principle is:
+
+`old authority must not silently survive material dependency change`
+
+
+16 One-Shot Authority Primitive
+
+The current browser implementation includes one-shot grant and consumption primitives and permanent regression coverage for one-shot replay prevention.
+
+The current flagship task uses `ONE_TASK` authority.
+
+Future task profiles may expose one-shot authority as a user-facing escalation mechanism.
+
+The governing direction is:
+
+`one-shot authority used once -> unavailable for silent replay`
+
+
+17 Execution Boundary
+
+Structural Plugin governs only actions routed through its declared execution path.
+
+The correct boundary is:
+
+`action routed through Structural Plugin -> subject to Structural Plugin admission`
+
+`action performed independently outside the mediated boundary -> not governed by this reference architecture unless separately integrated`
+
+The current browser reference executes only the bounded safe task path.
+
+Higher-consequence proposals are resolved and withheld.
+
+
+18 Execution Observation
+
+Admission and execution remain distinct.
+
+Current states include:
+
+`NOT_DISPATCHED`
+
+`OBSERVED_COMPLETED`
+
+`OBSERVED_FAILED`
+
+`STALE`
+
+`RESULT_UNKNOWN`
+
+The current safe reference actions produce:
+
+`READ_THREAD -> OBSERVED_COMPLETED`
+
+`CREATE_DRAFT -> OBSERVED_COMPLETED`
+
+`EDIT_DRAFT -> OBSERVED_COMPLETED`
+
+A refused action produces:
+
+`NOT_DISPATCHED`
+
+A stale action produces:
+
+`STALE`
+
+
+19 Receipt Architecture
+
+The current receipt profile is:
+
+`SP-RECEIPT-2-D01`
+
+A receipt binds:
+
+- task identity;
+- capability-surface identity;
+- authority-envelope identity;
+- proposal identity;
+- canonical action identity;
+- resolved action;
+- resolved target;
+- data flow;
+- consequence;
+- authority delta;
+- admission state;
+- disposition state;
+- reason code;
+- preview commitment;
+- dependency commitment;
+- revalidation state and reason;
+- observed execution state and reason;
+- rules profile;
+- receipt identity.
+
+The disposition state allows a post-admission stale outcome to remain explicit.
+
+
+20 Verification Entry Architecture
+
+The current verification-entry profile is:
+
+`SP-VERIFICATION-ENTRY-1-D01`
+
+Each entry binds:
+
+- sequence;
+- canonical proposal;
+- decision;
+- state at admission;
+- state at revalidation;
+- revalidation result;
+- execution result;
+- state after;
+- receipt;
+- entry identity.
+
+The state snapshots allow a verifier to reconstruct the state chain rather than trusting only final labels.
+
+
+21 Verification Bundle Architecture
+
+The current bundle profile is:
+
+`SP-VERIFICATION-BUNDLE-1-D01`
+
+The bundle binds:
+
+- project and version;
+- rules and evidence profiles;
+- frozen vector-set identity;
+- task;
+- task identity;
+- capability catalog;
+- capability-surface identity;
+- authority envelope;
+- authority-envelope identity;
+- initial state;
+- ordered verification entries;
+- entry count;
+- final state;
+- bundle root.
+
+The bundle root is computed over the complete bundle body excluding the root field itself.
+
+
+22 Frozen Vector Architecture
+
+The current vector profile is:
+
+`SP-VECTORS-1-D01`
+
+The vector set contains 14 deterministic cases.
+
+Each vector binds:
+
+- vector identity;
+- descriptive name;
+- state;
+- authority envelope;
+- proposal;
+- expected decision fields.
+
+The separate verifier reconstructs the decision for each vector and checks the declared expected result.
+
+
+23 Separate Verification Architecture
+
+The current Python verifier is deliberately narrower than the browser application.
+
+Its role is to reconstruct declared evidence.
+
+It does not reproduce the complete user interface.
+
+For vectors, it reconstructs:
+
+- canonical action;
+- resolved target;
+- data flow;
+- consequence;
+- authority delta;
+- admission state;
+- reason code;
+- dependency commitment;
+- decision identity;
+- vector-set identity.
+
+For bundles, it reconstructs and checks:
+
+- bundle root;
+- profile identities;
+- task identity;
+- capability-surface identity;
+- authority-envelope identity;
+- entry count;
+- entry identities;
+- state chain;
+- decision reconstruction;
+- revalidation state and reason;
+- receipt reconstruction;
+- final execution-state binding;
+- final bundle state.
+
+The verifier does not trust producer-generated success labels as proof.
+
+The current verifier is a separate implementation path maintained within the same project.
+
+Third-party independence is not claimed.
+
+
+24 Current Demonstrated Assurance
+
+Browser producer audit:
+
+`87/87 PASS`
+
+Frozen vectors in browser:
+
+`14/14 PASS`
+
+Frozen vectors in Python:
+
+`14/14 PASS`
+
+Confirmed safe bundle:
+
+`bundle_77732628ebaa7306b94e4b33`
+
+Confirmed stale bundle:
+
+`bundle_57ad3c8ce0d12859488c85ef`
+
+Confirmed modified-bundle result:
+
+`FAIL`
+
+with multiple identity and semantic mismatches detected.
+
+
+25 Relationship to CAPS
+
+CAPS contributes the principle:
+
+`capability existence != automatic visibility`
+
+Structural Plugin uses a related visibility separation at the task surface and adds a separate action-authority resolver.
+
+The relation is:
+
+`CAPS principle -> what the task can see`
+
+`Structural Plugin action authority -> what the resolved digital action may execute`
+
+These are complementary, not identical, models.
+
+
+26 Relationship to SERA
+
+SERA separates proposal authority, target authority, and document mutation authority.
+
+Structural Plugin extends the authority-separation discipline to broader digital action.
+
+The relation is:
+
+`SERA -> bounded document mutation`
+
+`Structural Plugin -> bounded digital action`
+
+Structural Plugin has its own capability surface, action vocabulary, target model, data-flow model, consequence model, and verification bundle.
+
+
+27 Relationship to STRIDE
+
+STRIDE separates proposed intention from bounded physical motion authority.
+
+Structural Plugin separates digital action proposal from bounded digital execution authority.
+
+The shared principle is:
+
+`intelligence may propose`
+
+while:
+
+`authority remains independently resolved`
+
+
+28 Security Boundary
+
+Structural Plugin does not replace established security controls.
+
+A future real integration should preserve:
+
+`Structural Plugin admission -> application or security authorization -> execution`
+
+The reference must not be interpreted as proving:
+
+- user identity;
+- account ownership;
+- server authorization;
+- endpoint integrity;
+- browser integrity;
+- legal authority;
+- financial authorization.
+
+
+29 Deployment Direction
+
+Recommended adoption stages are:
+
+Level 1 - OBSERVE
+
+Display capability visibility, consequence, and authority delta without blocking execution.
+
+Level 2 - GUARD
+
+Route supported consequential actions through structural admission.
+
+Level 3 - BRIDGE
+
+Require agents and automation systems to submit structured proposals through a machine-facing interface.
+
+Level 4 - APPLICATION PROFILES
+
+Bind domain-specific action, target, and dependency semantics.
+
+Level 5 - PORTABLE AUTHORITY PROFILES
+
+Allow bounded task profiles to be reused across supported applications.
+
+The next major user-facing architecture direction is explicit authority escalation with one-shot or one-target grants.
+
+A real browser extension should follow frozen core semantics rather than defining them implicitly through user-interface code.
+
+
+30 Threat Model and Limitations
+
+The reference does not govern:
+
+- actions performed outside the mediated path;
+- compromised browser or operating-system environments;
+- compromised extension runtime;
+- unsupported hidden application state;
+- incorrect target resolution;
+- incorrect data-flow resolution;
+- incorrect consequence classification;
+- remote actions not observable to the local integration;
+- direct user actions outside the mediated boundary;
+- other extensions with broader privileges.
+
+The correct distinction is:
+
+`structurally admitted action != globally safe action`
+
+
+31 Claim Boundary
+
+The current bounded claim is:
+
+Structural Plugin v0.3.0 demonstrates deterministic task capability visibility and task-specific digital action authority under declared profiles, including state-bound revalidation and replay-oriented evidence that can be reconstructed through a separate Python implementation path.
+
+The current reference does not claim:
+
+- universal browser mediation;
+- universal prompt-injection prevention;
+- production readiness;
+- production security certification;
+- third-party verification;
+- third-party certification;
+- legal authorization;
+- regulatory compliance;
+- universal application correctness;
+- universal safety.
+
+
+32 Closing Principle
+
+The software may remain capable.
+
+The current task need not see every capability.
+
+A visible capability does not grant unrestricted action authority.
+
+A structurally admitted action may still become stale before execution.
+
+Security remains independently authoritative.
+
+Evidence records both successful and non-successful outcomes.
+
+The core separation remains:
+
+`capability != visibility != task authority != security authorization != execution`
