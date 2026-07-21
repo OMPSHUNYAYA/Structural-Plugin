@@ -13,6 +13,8 @@
 ![Deterministic](https://img.shields.io/badge/Core%20Model-Deterministic-purple)
 ![Shunyaya](https://img.shields.io/badge/Part%20of-Shunyaya%20Framework-gold)
 
+![Structural Plugin Verification](https://github.com/OMPSHUNYAYA/Structural-Plugin/actions/workflows/structural-plugin-verify.yml/badge.svg)
+
 ---
 
 # **Capability may exist. Visibility is bounded. Action requires authority. Evidence remains verifiable.**
@@ -34,7 +36,7 @@ That capability does not automatically mean:
 
 Structural Plugin inserts two explicit structural boundaries:
 
-`full capability surface -> task capability surface`
+`full capability catalog -> task capability surface`
 
 and:
 
@@ -42,7 +44,7 @@ and:
 
 The current reference path is:
 
-`full capability surface -> task capability surface -> action proposal -> canonical action -> resolve context -> authority decision -> current-state revalidation -> execute or withhold -> execution observation -> receipt -> verification bundle`
+`full capability catalog -> task capability surface -> action proposal -> canonical action -> resolve context -> authority decision -> current-state revalidation -> execute or withhold -> execution observation -> receipt -> verification bundle`
 
 The public principle is:
 
@@ -54,7 +56,7 @@ The public principle is:
 
 [![Structural Plugin Architecture — Bounded Digital Action Authority](docs/Structural-Plugin-Architecture-Diagram.png)](docs/Structural-Plugin-Architecture-Diagram.png)
 
-A visual overview of the Structural Plugin authority chain, from the full capability surface through task visibility, canonical action resolution, action admission, current-state revalidation, bounded execution, and independently reconstructable evidence.
+A visual overview of the Structural Plugin authority chain, from the full capability catalog through task visibility, canonical action resolution, action admission, current-state revalidation, bounded execution, and independently reconstructable evidence.
 
 ---
 
@@ -141,7 +143,7 @@ The architecture therefore asks two different questions:
 
 The first boundary governs task visibility.
 
-The current reference capability states are:
+The architecture defines these capability-surface states:
 
 `VISIBLE`
 
